@@ -117,7 +117,7 @@ export const TUTORIAL_CATEGORIES: TutorialCategory[] = [
       {
         id: 'expojove',
         title: 'Expojove',
-        description: 'Paso a paso para hacer la inscripción en la Expojove.',
+        description: 'Paso a paso para hacer la inscripción en Expojove.',
         videoUrl: 'https://sanpas.es/wp-content/uploads/2026/12/TutorialExpojove.mp4',
       },
     ],
