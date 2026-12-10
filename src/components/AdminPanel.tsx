@@ -117,6 +117,7 @@ export default function AdminPanel({
     '57c22a7c-3514-4895-b7cf-234f27905a07',
     'a223b6b3-616e-41b0-9cf5-455ce0f64145',
     '66d61b52-87f9-45a5-9ad8-478ebb660d6c', // PLANTILLA PAGO
+    'a1a18e23-51c8-4841-8ddc-39e7d30361e9', // PLANTILLA EXPOJOVE
   ];
 
 
