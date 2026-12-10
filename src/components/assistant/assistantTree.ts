@@ -26,7 +26,7 @@ export type AssistantNodeId =
   | 'dudas_formulario'
   | 'dudas_con_codigo'
   | 'dudas_inscripcion'
-  | 'dudas_otros'
+  | 'dudas_expojove'
   | 'pagar'
   | 'dudas_pago'
   | 'incidencia'
@@ -92,12 +92,13 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
   tiene_grupo: {
     message: [
       'Entonces su formulario está en «Tus formularios», y se entra con su código, que empieza por SANP-.',
-      'No uses los formularios públicos: son para quienes son nuevos o están en comunión/postcomunión.',
+      'No uses los formularios públicos: son para quienes son nuevos o están en comunión/postcomunión. La única excepción es la Expojove, que siempre se hace desde los formularios públicos.',
       '¿Tienes su código?',
     ],
     options: [
       { label: 'Sí, lo tengo', next: 'con_codigo' },
       { label: 'No lo sé', next: 'sin_codigo' },
+      { label: 'Es para la Expojove', next: 'dudas_expojove' },
     ],
   },
 
@@ -165,7 +166,7 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
         next: 'dudas_con_codigo',
       },
       { label: 'No, es nuevo/a o pertenece a comunión/postcomunión.', next: 'dudas_inscripcion' },
-      { label: 'Es otra actividad (Expojove)', next: 'dudas_otros' },
+      { label: 'Es para la Expojove', next: 'dudas_expojove' },
     ],
   },
 
@@ -177,7 +178,7 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
     notes: [TUTORIAL_HELP_NOTE],
     options: [
       { label: 'Es nuevo/a o pertenece a comunión/postcomunión', next: 'dudas_inscripcion' },
-      { label: 'Es otra actividad (Expojove)', next: 'dudas_otros' },
+      { label: 'Es para la Expojove', next: 'dudas_expojove' },
     ],
     actions: [
       {
@@ -201,12 +202,11 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
       '¿Cuál quieres ver?',
     ],
     notes: [
-      'Si ya está en un grupo de Preconfirmación o Confirmación del Grupo Joven, no uses los formularios públicos: se inscribe con su código.',
+      'Si ya está en un grupo de Preconfirmación o Confirmación del Grupo Joven, no uses los formularios públicos: se inscribe con su código. La única excepción es la Expojove, que siempre se hace desde los formularios públicos.',
       TUTORIAL_HELP_NOTE,
     ],
     options: [
       { label: 'Ya está en un grupo de Preconfirmación o Confirmación', next: 'dudas_con_codigo' },
-      { label: 'Es otra actividad (Expojove)', next: 'dudas_otros' },
     ],
     actions: [
       {
@@ -225,16 +225,25 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
         label: 'Ver el vídeo: campamento de verano',
         action: { tutorial: 'campamento-verano' },
       },
+      {
+        label: 'Ver el vídeo: Expojove',
+        action: { tutorial: 'expojove' },
+      },
     ],
   },
 
-  dudas_otros: {
+  // La Expojove siempre va por los formularios públicos, aunque el
+  // participante ya esté en un grupo de Preconfirmación o Confirmación.
+  dudas_expojove: {
     message: [
-      'Tenemos un vídeo tutorial que explica, paso a paso, cómo hacer la inscripción en la Expojove.',
-      '¿Quieres verlo?',
+      'La inscripción en la Expojove se hace desde los «Formularios públicos», aunque ya esté en un grupo de Preconfirmación o Confirmación: no se usa su código.',
+      'Tenemos un vídeo tutorial que lo explica paso a paso.',
     ],
     notes: [TUTORIAL_HELP_NOTE],
-    actions: [{ label: 'Ver el vídeo: Expojove', action: { tutorial: 'expojove' } }],
+    actions: [
+      { label: 'Ver el vídeo: Expojove', action: { tutorial: 'expojove' } },
+      { label: 'Ver los formularios públicos', action: 'public_forms' },
+    ],
   },
 
   // ---------------------------------------------------------------------
