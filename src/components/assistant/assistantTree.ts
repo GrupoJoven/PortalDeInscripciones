@@ -26,6 +26,7 @@ export type AssistantNodeId =
   | 'dudas_formulario'
   | 'dudas_con_codigo'
   | 'dudas_inscripcion'
+  | 'dudas_otros'
   | 'pagar'
   | 'dudas_pago'
   | 'incidencia'
@@ -164,6 +165,7 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
         next: 'dudas_con_codigo',
       },
       { label: 'No, es nuevo/a o pertenece a comunión/postcomunión.', next: 'dudas_inscripcion' },
+      { label: 'Es otra actividad (Expojove)', next: 'dudas_otros' },
     ],
   },
 
@@ -173,7 +175,10 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
       '¿Cuál quieres ver?',
     ],
     notes: [TUTORIAL_HELP_NOTE],
-    options: [{ label: 'Es nuevo/a o pertenece a comunión/postcomunión', next: 'dudas_inscripcion' }],
+    options: [
+      { label: 'Es nuevo/a o pertenece a comunión/postcomunión', next: 'dudas_inscripcion' },
+      { label: 'Es otra actividad (Expojove)', next: 'dudas_otros' },
+    ],
     actions: [
       {
         label: 'Ver el vídeo: inicio de curso de Preconfirmación o Confirmación',
@@ -201,6 +206,7 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
     ],
     options: [
       { label: 'Ya está en un grupo de Preconfirmación o Confirmación', next: 'dudas_con_codigo' },
+      { label: 'Es otra actividad (Expojove)', next: 'dudas_otros' },
     ],
     actions: [
       {
@@ -220,6 +226,15 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
         action: { tutorial: 'campamento-verano' },
       },
     ],
+  },
+
+  dudas_otros: {
+    message: [
+      'Tenemos un vídeo tutorial que explica, paso a paso, cómo hacer la inscripción en la Expojove.',
+      '¿Quieres verlo?',
+    ],
+    notes: [TUTORIAL_HELP_NOTE],
+    actions: [{ label: 'Ver el vídeo: Expojove', action: { tutorial: 'expojove' } }],
   },
 
   // ---------------------------------------------------------------------

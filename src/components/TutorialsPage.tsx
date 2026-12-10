@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Backpack, CalendarCheck, ChevronDown, CirclePlay, Receipt, Tent } from 'lucide-react';
+import { Backpack, CalendarCheck, ChevronDown, CirclePlay, Receipt, Shapes, Tent } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 import { TUTORIAL_CATEGORIES } from '../lib/tutorials';
@@ -12,6 +12,7 @@ const CATEGORY_ICONS: Record<TutorialCategoryId, LucideIcon> = {
   acampadas: Tent,
   'campamento-camino': Backpack,
   pagos: Receipt,
+  otros: Shapes,
 };
 
 /**
@@ -84,7 +85,7 @@ export default function TutorialsPage() {
               type="button"
               onClick={() => selectCategory(category.id)}
               aria-pressed={isSelected}
-              className={`flex sm:flex-col items-center sm:items-start gap-4 sm:gap-3 text-left p-4 sm:p-5 rounded-3xl border transition-colors ${
+              className={`sm:odd:last:col-span-2 flex sm:flex-col items-center sm:items-start gap-4 sm:gap-3 text-left p-4 sm:p-5 rounded-3xl border transition-colors ${
                 isSelected
                   ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-200'
                   : 'bg-white border-slate-200 text-slate-900 hover:border-indigo-300 hover:bg-indigo-50'

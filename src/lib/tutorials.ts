@@ -11,7 +11,8 @@ export type TutorialId =
   | 'acampada-preconfirmacion'
   | 'campamento-verano'
   | 'camino-santiago'
-  | 'formulario-pago';
+  | 'formulario-pago'
+  | 'expojove';
 
 export type Tutorial = {
   id: TutorialId;
@@ -20,7 +21,7 @@ export type Tutorial = {
   videoUrl: string;
 };
 
-export type TutorialCategoryId = 'inicio-curso' | 'acampadas' | 'campamento-camino' | 'pagos';
+export type TutorialCategoryId = 'inicio-curso' | 'acampadas' | 'campamento-camino' | 'pagos' | 'otros';
 
 export type TutorialCategory = {
   id: TutorialCategoryId;
@@ -105,6 +106,19 @@ export const TUTORIAL_CATEGORIES: TutorialCategory[] = [
         title: 'Cómo acceder y rellenar un formulario de pago',
         description: 'Paso a paso para entrar en un formulario de pago desde el portal y rellenarlo.',
         videoUrl: 'https://sanpas.es/wp-content/uploads/2026/10/TutorialPagos.mp4',
+      },
+    ],
+  },
+  {
+    id: 'otros',
+    title: 'Otros',
+    description: 'Inscripciones en otras actividades.',
+    tutorials: [
+      {
+        id: 'expojove',
+        title: 'Expojove',
+        description: 'Paso a paso para hacer la inscripción en la Expojove.',
+        videoUrl: 'https://sanpas.es/wp-content/uploads/2026/12/TutorialExpojove.mp4',
       },
     ],
   },
