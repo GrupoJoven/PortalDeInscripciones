@@ -83,8 +83,15 @@ Deno.serve(async (req) => {
     const formId = typeof body?.form_id === "string" ? body.form_id.trim() : "";
     const accessPublicId = normalizePublicId(body?.access_public_id);
 
-    if (!formId || (action !== "validate_ids" && action !== "build_url")) {
+    if (
+      !formId ||
+      (action !== "validate_ids" && action !== "build_url" && action !== "calculator_form")
+    ) {
       return jsonResponse({ ok: false, error: "missing_fields" }, 400);
+    }
+
+    if (action === "calculator_form") {
+      return await handleCalculatorForm(supabase, formId);
     }
 
     const { data: formRow, error: formError } = await supabase
@@ -137,6 +144,37 @@ Deno.serve(async (req) => {
     return jsonResponse({ ok: false, error: "internal_error" }, 500);
   }
 });
+
+/**
+ * Precios de un formulario de pago para la calculadora, también si es de
+ * acceso limitado (la calculadora solo lee por su cuenta los públicos). Solo
+ * se devuelven precios y descuentos, nunca el enlace al formulario, y solo de
+ * formularios de pago activos que estén abiertos o vayan a abrir.
+ */
+async function handleCalculatorForm(supabase: SupabaseClient, formId: string) {
+  const { data: row, error } = await supabase
+    .from("registration_forms")
+    .select(
+      "id, title, active, form_type, open_date, close_date, created_at, payment_activities, payment_activity_prices, payment_sibling_discount_pair, payment_sibling_discount_trio, payment_sibling_discount_four_plus, payment_previous_form_id, payment_previous_activities, payment_previous_activity_prices"
+    )
+    .eq("id", formId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Error fetching registration_forms:", error);
+    return jsonResponse({ ok: false, error: "internal_error" }, 500);
+  }
+
+  const closeTime = row?.close_date ? new Date(row.close_date).getTime() : null;
+  const closed = closeTime !== null && (Number.isNaN(closeTime) || Date.now() > closeTime);
+
+  if (!row || !row.active || row.form_type !== "payment" || closed) {
+    return jsonResponse({ ok: false, error: "form_not_available" }, 404);
+  }
+
+  const { form_type: _formType, ...form } = row;
+  return jsonResponse({ ok: true, form });
+}
 
 async function handleValidateIds(
   supabase: SupabaseClient,

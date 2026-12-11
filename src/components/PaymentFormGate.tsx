@@ -72,7 +72,7 @@ function InstallmentNotice({
         </p>
         <p>
           <a
-            href="/calculadora-pagos"
+            href={`/calculadora-pagos?formulario=${encodeURIComponent(form.id)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold underline"
@@ -724,7 +724,7 @@ export default function PaymentFormGate({
             En el formulario solo te quedará indicar la cantidad total pagada y adjuntar el
             justificante. Si no sabes cuánto es,{' '}
             <a
-              href="/calculadora-pagos"
+              href={`/calculadora-pagos?formulario=${encodeURIComponent(form.id)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-emerald-700 underline"

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { useSearchParams } from 'react-router-dom';
 
 import { BANK_DETAILS, useCopyBankDetail } from '../lib/bankDetails';
 import { supabase } from '../lib/supabaseClient';
@@ -268,31 +269,66 @@ export default function PaymentCalculatorPage() {
   // aparezca en dos plazos (en uno se paga y en el otro cuenta como pagada).
   const [counts, setCounts] = useState<Counts>({});
   const { copiedLabel, copyBankDetail } = useCopyBankDetail();
+  // Formulario desde el que se ha llegado (enlace de la pantalla de
+  // participantes). Puede ser de acceso limitado: esos no se leen aquí
+  // directamente, se piden a payment-form-access.
+  const [searchParams] = useSearchParams();
+  const linkedFormId = (searchParams.get('formulario') ?? '').trim();
 
   useEffect(() => {
+    const loadLinkedForm = async (): Promise<any | null> => {
+      if (!linkedFormId) return null;
+
+      try {
+        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/payment-form-access`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+          },
+          body: JSON.stringify({ action: 'calculator_form', form_id: linkedFormId }),
+        });
+        const result = await response.json();
+        return result?.ok ? { ...result.form, active: true } : null;
+      } catch (err) {
+        // Sin él, la calculadora sigue funcionando con los formularios públicos.
+        console.error(err);
+        return null;
+      }
+    };
+
     const load = async () => {
-      const { data, error: loadError } = await supabase
-        .from('registration_forms')
-        .select(
-          'id, title, active, open_date, close_date, created_at, payment_activities, payment_activity_prices, payment_sibling_discount_pair, payment_sibling_discount_trio, payment_sibling_discount_four_plus, payment_previous_form_id, payment_previous_activities, payment_previous_activity_prices',
-        )
-        .eq('form_type', 'payment')
-        .eq('access_type', 'public')
-        .eq('active', true)
-        .order('created_at', { ascending: false });
+      const [{ data, error: loadError }, linkedRow] = await Promise.all([
+        supabase
+          .from('registration_forms')
+          .select(
+            'id, title, active, open_date, close_date, created_at, payment_activities, payment_activity_prices, payment_sibling_discount_pair, payment_sibling_discount_trio, payment_sibling_discount_four_plus, payment_previous_form_id, payment_previous_activities, payment_previous_activity_prices',
+          )
+          .eq('form_type', 'payment')
+          .eq('access_type', 'public')
+          .eq('active', true)
+          .order('created_at', { ascending: false }),
+        loadLinkedForm(),
+      ]);
 
       if (loadError) {
         console.error(loadError);
         setError('No se han podido cargar los precios. Inténtalo de nuevo más tarde.');
       } else {
-        setForms(buildCalculatorForms(data ?? []));
+        const rows = data ?? [];
+        // El formulario enlazado va primero: si comparte actividad con otro,
+        // se queda en el suyo.
+        const allRows = linkedRow
+          ? [linkedRow, ...rows.filter((row) => row.id !== linkedRow.id)]
+          : rows;
+        setForms(buildCalculatorForms(allRows));
       }
 
       setLoading(false);
     };
 
     load();
-  }, []);
+  }, [linkedFormId]);
 
   const setCount = (key: PaymentActivityKey, count: number) => {
     const clamped = Math.max(0, Math.min(MAX_PARTICIPANTS_PER_ACTIVITY, count));
