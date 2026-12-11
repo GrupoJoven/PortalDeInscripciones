@@ -254,7 +254,7 @@ export default function HomePage() {
 
     const { data, error } = await supabase
       .from('registration_forms')
-      .select('id, title, description, url, circular_url, authorization_url, active, open_date, close_date, access_type, dni_verification_enabled, form_type, payment_activities')
+      .select('id, title, description, url, circular_url, authorization_url, active, open_date, close_date, access_type, dni_verification_enabled, form_type, payment_activities, payment_previous_form_id, payment_previous_activities')
       .eq('access_type', 'public')
       .eq('active', true)
       .order('created_at', { ascending: false });
@@ -281,6 +281,8 @@ export default function HomePage() {
         dni_verification_enabled: form.dni_verification_enabled ?? false,
         form_type: form.form_type ?? 'registration',
         payment_activities: form.payment_activities ?? [],
+        payment_previous_form_id: form.payment_previous_form_id ?? null,
+        payment_previous_activities: form.payment_previous_activities ?? [],
       }));
 
     setPublicForms(normalized);
@@ -640,6 +642,9 @@ export default function HomePage() {
         <PaymentFormGate
           form={paymentGate.form}
           accessPublicId={paymentGate.accessPublicId}
+          nextInstallments={[...publicForms, ...restrictedForms].filter(
+            (other) => other.payment_previous_form_id === paymentGate.form.id,
+          )}
           onCancel={() => setPaymentGate(null)}
         />
       )}

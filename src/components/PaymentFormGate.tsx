@@ -35,8 +35,69 @@ type PaymentFormGateProps = {
   form: PublicHomeForm;
   /** Identificador verificado en la portada; obligatorio en acceso limitado. */
   accessPublicId?: string;
+  /** Formularios de pago que son el segundo plazo de este (si se conocen). */
+  nextInstallments?: PublicHomeForm[];
   onCancel: () => void;
 };
+
+const activityLabels = (keys: readonly PaymentActivityKey[] | undefined) =>
+  PAYMENT_ACTIVITIES.filter((activity) => keys?.includes(activity.key))
+    .map((activity) => activity.label)
+    .join(', ');
+
+/**
+ * Avisos de los pagos en dos plazos: en el segundo plazo se paga solo la
+ * diferencia; en el primero, las actividades del segundo no se incluyen.
+ */
+function InstallmentNotice({
+  form,
+  nextInstallments,
+}: {
+  form: PublicHomeForm;
+  nextInstallments: PublicHomeForm[];
+}) {
+  const previousLabels = activityLabels(form.payment_previous_activities);
+  const nextLabels = activityLabels(
+    nextInstallments.flatMap((next) => next.payment_activities ?? []),
+  );
+
+  if (previousLabels) {
+    return (
+      <div className="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 text-sky-900 text-sm space-y-2">
+        <p className="font-bold">Este pago es un segundo plazo: solo pagas la diferencia.</p>
+        <p>
+          Tus hijos de {previousLabels} ya se pagaron en el plazo anterior, pero cuentan para el
+          descuento por hermanos. Paga solo lo que falta hasta el nuevo total y añade aquí
+          únicamente a los hijos admitidos en las actividades de este pago.
+        </p>
+        <p>
+          <a
+            href="/calculadora-pagos"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold underline"
+          >
+            Calcula en la calculadora de pagos cuánto te queda por pagar
+          </a>
+          .
+        </p>
+      </div>
+    );
+  }
+
+  if (nextLabels) {
+    return (
+      <div className="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 text-sky-900 text-sm">
+        <p>
+          <strong>{nextLabels}</strong> no se paga ahora: se paga aparte, en un segundo plazo,
+          cuando se confirme la admisión. Paga ahora como si esos hijos no estuvieran admitidos.
+        </p>
+      </div>
+    );
+  }
+
+  return null;
+}
 
 type ParticipantRow = {
   id: number;
@@ -95,7 +156,12 @@ const isPendingValidation = (row: ParticipantRow) =>
  * cerrar hasta pasados unos segundos y, después, los participantes de cada
  * actividad, con los que se prerrellena el formulario de Google.
  */
-export default function PaymentFormGate({ form, accessPublicId, onCancel }: PaymentFormGateProps) {
+export default function PaymentFormGate({
+  form,
+  accessPublicId,
+  nextInstallments = [],
+  onCancel,
+}: PaymentFormGateProps) {
   const [phase, setPhase] = useState<'notice' | 'participants'>('notice');
   const [secondsLeft, setSecondsLeft] = useState(NOTICE_LOCK_SECONDS);
 
@@ -433,6 +499,8 @@ export default function PaymentFormGate({ form, accessPublicId, onCancel }: Paym
               todas juntas en un único pago.
             </p>
 
+            <InstallmentNotice form={form} nextInstallments={nextInstallments} />
+
             <div className="pt-2">
               <button
                 type="button"
@@ -506,6 +574,12 @@ export default function PaymentFormGate({ form, accessPublicId, onCancel }: Paym
             participa ninguno o no la incluyes en este pago, déjala vacía. Con estos datos se
             rellenarán los nombres y la tabla de actividades pagadas del formulario.
           </p>
+
+          {(!!form.payment_previous_activities?.length || nextInstallments.length > 0) && (
+            <div className="mb-5">
+              <InstallmentNotice form={form} nextInstallments={nextInstallments} />
+            </div>
+          )}
 
           <div className="space-y-4">
             {activities.map((activity) => {

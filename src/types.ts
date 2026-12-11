@@ -58,6 +58,10 @@ export interface RegistrationForm {
   payment_sibling_discount_pair: number | null;
   payment_sibling_discount_trio: number | null;
   payment_sibling_discount_four_plus: number | null;
+  /** Solo formularios de pago: formulario del plazo anterior (segundo plazo). */
+  payment_previous_form_id: string | null;
+  payment_previous_activities: PaymentActivityKey[];
+  payment_previous_activity_prices: Partial<Record<PaymentActivityKey, number>>;
 }
 
 export interface EditingForm {
@@ -112,6 +116,11 @@ export interface EditingForm {
   payment_sibling_discount_pair: string;
   payment_sibling_discount_trio: string;
   payment_sibling_discount_four_plus: string;
+  /** Formulario de pago del plazo anterior; '' si no es un segundo plazo. */
+  payment_previous_form_id: string;
+  payment_previous_activities: PaymentActivityKey[];
+  /** Importes tal cual se escriben en el panel; se validan al guardar. */
+  payment_previous_activity_prices: Partial<Record<PaymentActivityKey, string>>;
 }
 
 export interface GroupOption {
@@ -147,6 +156,10 @@ export interface PublicHomeForm {
   form_type?: FormType;
   /** Solo formularios de pago: actividades que se pagan con este formulario. */
   payment_activities?: PaymentActivityKey[];
+  /** Solo formularios de pago: formulario del plazo anterior, si es un segundo plazo. */
+  payment_previous_form_id?: string | null;
+  /** Solo formularios de pago: actividades ya pagadas en el plazo anterior. */
+  payment_previous_activities?: PaymentActivityKey[];
   /** Solo en "Tus formularios": hay una respuesta validada con su identificador. */
   already_answered?: boolean;
 };

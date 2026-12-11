@@ -68,6 +68,15 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
           </div>
         )}
 
+        {form.form_type === 'payment' && !!form.payment_previous_activities?.length && (
+          <div className="mb-4 flex items-start gap-2 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2.5">
+            <Receipt className="w-4 h-4 text-sky-700 flex-shrink-0 mt-0.5" />
+            <span className="text-xs font-semibold text-sky-800">
+              Segundo plazo: se paga solo la diferencia con lo ya pagado en el plazo anterior
+            </span>
+          </div>
+        )}
+
         {form.dni_verification_enabled && (
           <div className="mb-4 flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
             <IdCard className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />

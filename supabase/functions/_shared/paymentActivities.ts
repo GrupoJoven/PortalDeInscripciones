@@ -183,7 +183,8 @@ export const DEFAULT_SIBLING_DISCOUNTS: SiblingDiscounts = { pair: 5, trio: 10, 
  * % de descuento que corresponde a `count` hermanos. Se cuentan todos los
  * participantes de las actividades de un mismo formulario de pago (p. ej. un
  * hijo en la acampada de postcomunión y otro en la de confirmación son una
- * pareja); las actividades de formularios distintos no se suman.
+ * pareja); las actividades de formularios distintos no se suman, salvo las
+ * del plazo anterior de un segundo plazo (ver `calculateInstallmentAmount`).
  */
 export const siblingDiscountPercent = (count: number, discounts: SiblingDiscounts) => {
   if (count >= 4) return discounts.fourPlus ?? 0;
@@ -255,4 +256,36 @@ export const calculatePaymentAmount = (
     discount: discountCents / 100,
     total: (grossCents - discountCents) / 100,
   };
+};
+
+export interface InstallmentPaymentAmount {
+  /** Lo que se pagó en el plazo anterior (solo sus actividades). */
+  previous: PaymentAmount;
+  /** Total de los dos plazos juntos, con el descuento de todos los hermanos. */
+  combined: PaymentAmount;
+  /** Lo que queda por pagar en este plazo: combined.total − previous.total. */
+  pending: number;
+}
+
+/**
+ * Importe de un segundo plazo. En el plazo anterior se pagaron unas
+ * actividades con el descuento que correspondía entonces; ahora se suman las
+ * de este plazo, cambia el descuento (más hermanos) y se paga solo lo que
+ * falta hasta el nuevo total. Por ejemplo, con un hijo en confirmación
+ * (pagado en febrero, 85 €) y otro admitido en preconfirmación, el nuevo
+ * total es 161,50 € y quedan por pagar 76,50 €.
+ */
+export const calculateInstallmentAmount = (
+  previousActivities: readonly { price: number; count: number }[],
+  currentActivities: readonly { price: number; count: number }[],
+  discounts: SiblingDiscounts,
+): InstallmentPaymentAmount => {
+  const previous = calculatePaymentAmount(previousActivities, discounts);
+  const combined = calculatePaymentAmount(
+    [...previousActivities, ...currentActivities],
+    discounts,
+  );
+  const pendingCents = Math.round(combined.total * 100) - Math.round(previous.total * 100);
+
+  return { previous, combined, pending: Math.max(0, pendingCents) / 100 };
 };

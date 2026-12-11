@@ -257,6 +257,7 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
       'Haz el pago como indique la circular de la actividad y guarda el justificante.',
       'Entra en el formulario de pago (en «Formularios públicos» o en «Tus formularios») y añade a cada hijo en su actividad. En las actividades de Preconfirmación y Confirmación te pediremos el código de cada hijo.',
       'Solo se puede adjuntar un justificante por formulario: si has hecho varios pagos, rellena un formulario por cada pago.',
+      'Algunas actividades se pagan en dos plazos (por ejemplo, la acampada de Preconfirmación, cuya admisión se confirma más tarde). En el primer plazo paga como si ese hijo no estuviera admitido; en el segundo, si lo admiten, paga solo la diferencia hasta el nuevo total. La calculadora te dice cuánto es.',
     ],
     options: [
       { label: 'Tengo dudas con el formulario de pago', next: 'dudas_pago' },

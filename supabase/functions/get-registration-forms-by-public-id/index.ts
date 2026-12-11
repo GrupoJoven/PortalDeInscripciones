@@ -18,6 +18,8 @@ type RestrictedForm = {
   access_type: "restricted";
   form_type: "registration" | "payment";
   payment_activities: string[];
+  payment_previous_form_id: string | null;
+  payment_previous_activities: string[];
   already_answered: boolean;
 };
 
@@ -212,7 +214,9 @@ async function getRestrictedFormsForStudent(
       prefill_birth_date_entry,
       prefill_group_entry,
       form_type,
-      payment_activities
+      payment_activities,
+      payment_previous_form_id,
+      payment_previous_activities
     `)
     .in("id", formIds)
     .eq("active", true)
@@ -269,6 +273,8 @@ async function getRestrictedFormsForStudent(
       access_type: "restricted",
       form_type: form.form_type === "payment" ? "payment" : "registration",
       payment_activities: form.payment_activities ?? [],
+      payment_previous_form_id: form.payment_previous_form_id ?? null,
+      payment_previous_activities: form.payment_previous_activities ?? [],
       already_answered: answeredFormIds.has(form.id),
     }))
     .sort((a, b) => {

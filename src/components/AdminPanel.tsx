@@ -54,6 +54,13 @@ const formatDecimalForInput = (value: number | null | undefined) => {
   return Number.isInteger(value) ? String(value) : value.toFixed(2).replace('.', ',');
 };
 
+const formatPricesForInput = (
+  prices: Partial<Record<PaymentActivityKey, number | undefined>> | null | undefined
+): Partial<Record<PaymentActivityKey, string>> =>
+  Object.fromEntries(
+    Object.entries(prices ?? {}).map(([key, price]) => [key, formatDecimalForInput(price)])
+  );
+
 // Descuentos con los que se rellena la configuración de un formulario de pago.
 const defaultDiscountInputs = {
   payment_sibling_discount_pair: formatDecimalForInput(DEFAULT_SIBLING_DISCOUNTS.pair),
@@ -423,6 +430,9 @@ export default function AdminPanel({
       payment_activity_prices: {},
       payment_prefill_entries: {},
       ...defaultDiscountInputs,
+      payment_previous_form_id: '',
+      payment_previous_activities: [],
+      payment_previous_activity_prices: {},
     });
     setFormModalError(null);
     setCopySourceSelectorOpen(false);
@@ -495,16 +505,70 @@ export default function AdminPanel({
       form_type: form.form_type ?? 'registration',
       payment_activities: form.payment_activities ?? [],
       payment_prefill_entries: parsePaymentPrefillEntries(form.payment_prefill_entries),
-      payment_activity_prices: Object.fromEntries(
-        Object.entries(form.payment_activity_prices ?? {}).map(([key, price]) => [
-          key,
-          formatDecimalForInput(price),
-        ])
-      ),
+      payment_activity_prices: formatPricesForInput(form.payment_activity_prices),
       payment_sibling_discount_pair: formatDecimalForInput(form.payment_sibling_discount_pair),
       payment_sibling_discount_trio: formatDecimalForInput(form.payment_sibling_discount_trio),
       payment_sibling_discount_four_plus: formatDecimalForInput(
         form.payment_sibling_discount_four_plus
+      ),
+      payment_previous_form_id: form.payment_previous_form_id ?? '',
+      payment_previous_activities: form.payment_previous_activities ?? [],
+      payment_previous_activity_prices: formatPricesForInput(form.payment_previous_activity_prices),
+    });
+  };
+
+  /** Formularios de pago que pueden ser el plazo anterior del que se edita. */
+  const getPreviousInstallmentCandidates = (currentForm: EditingForm) =>
+    forms.filter(
+      (form) =>
+        form.form_type === 'payment' &&
+        !blockedFormIds.includes(form.id) &&
+        form.id !== currentForm.id
+    );
+
+  /**
+   * Al elegir el plazo anterior se copian sus actividades (y las de sus
+   * plazos anteriores, si también era un segundo plazo) con sus precios y sus
+   * descuentos, que tienen que ser los mismos para que la diferencia cuadre.
+   * Se pueden retocar después.
+   */
+  const selectPreviousInstallment = (previousFormId: string) => {
+    if (!editingForm) return;
+
+    const source = forms.find((form) => form.id === previousFormId);
+
+    if (!source) {
+      setEditingForm({
+        ...editingForm,
+        payment_previous_form_id: '',
+        payment_previous_activities: [],
+        payment_previous_activity_prices: {},
+      });
+      return;
+    }
+
+    const sourcePrices = {
+      ...(source.payment_previous_activity_prices ?? {}),
+      ...(source.payment_activity_prices ?? {}),
+    };
+    const previousActivities = PAYMENT_ACTIVITIES.map((activity) => activity.key).filter(
+      (key) =>
+        ((source.payment_activities ?? []).includes(key) ||
+          (source.payment_previous_activities ?? []).includes(key)) &&
+        !editingForm.payment_activities.includes(key)
+    );
+
+    setEditingForm({
+      ...editingForm,
+      payment_previous_form_id: source.id,
+      payment_previous_activities: previousActivities,
+      payment_previous_activity_prices: formatPricesForInput(
+        Object.fromEntries(previousActivities.map((key) => [key, sourcePrices[key]]))
+      ),
+      payment_sibling_discount_pair: formatDecimalForInput(source.payment_sibling_discount_pair),
+      payment_sibling_discount_trio: formatDecimalForInput(source.payment_sibling_discount_trio),
+      payment_sibling_discount_four_plus: formatDecimalForInput(
+        source.payment_sibling_discount_four_plus
       ),
     });
   };
@@ -698,6 +762,7 @@ export default function AdminPanel({
       payment_sibling_discount_trio: null as number | null,
       payment_sibling_discount_four_plus: null as number | null,
     };
+    const paymentPreviousActivityPrices: Partial<Record<PaymentActivityKey, number>> = {};
 
     if (isPaymentForm) {
       if (editingForm.payment_activities.length === 0) {
@@ -759,6 +824,41 @@ export default function AdminPanel({
         }
 
         paymentDiscounts[field] = discount;
+      }
+
+      // Segundo plazo: las actividades ya pagadas necesitan su precio para
+      // poder calcular la diferencia.
+      if (editingForm.payment_previous_form_id) {
+        if (editingForm.payment_previous_activities.length === 0) {
+          setFormModalError(
+            'Marca al menos una actividad ya pagada en el plazo anterior, o indica que no es un segundo plazo.'
+          );
+          return;
+        }
+
+        for (const activity of PAYMENT_ACTIVITIES) {
+          if (!editingForm.payment_previous_activities.includes(activity.key)) continue;
+
+          if (editingForm.payment_activities.includes(activity.key)) {
+            setFormModalError(
+              `"${activity.label}" no puede estar a la vez entre las que se pagan ahora y las ya pagadas en el plazo anterior.`
+            );
+            return;
+          }
+
+          const price = parseDecimalInput(
+            editingForm.payment_previous_activity_prices[activity.key] ?? ''
+          );
+
+          if (price === null || Number.isNaN(price)) {
+            setFormModalError(
+              `Indica el precio de "${activity.label}" en el plazo anterior (un importe como 85 o 85,50).`
+            );
+            return;
+          }
+
+          paymentPreviousActivityPrices[activity.key] = price;
+        }
       }
     }
 
@@ -1138,6 +1238,18 @@ export default function AdminPanel({
         )
         : {},
       ...paymentDiscounts,
+      payment_previous_form_id:
+        isPaymentForm && editingForm.payment_previous_form_id
+          ? editingForm.payment_previous_form_id
+          : null,
+      payment_previous_activities:
+        isPaymentForm && editingForm.payment_previous_form_id
+          ? PAYMENT_ACTIVITIES.map((activity) => activity.key).filter((key) =>
+            editingForm.payment_previous_activities.includes(key)
+          )
+          : [],
+      payment_previous_activity_prices:
+        isPaymentForm && editingForm.payment_previous_form_id ? paymentPreviousActivityPrices : {},
     };
 
     // Los formularios de pago no usan los campos de prerrelleno de
@@ -1695,6 +1807,20 @@ export default function AdminPanel({
                         <span className="font-semibold text-slate-600">Actividades:</span>{' '}
                         {PAYMENT_ACTIVITIES.filter((activity) =>
                           form.payment_activities?.includes(activity.key)
+                        )
+                          .map((activity) => activity.label)
+                          .join(', ') || '—'}
+                      </p>
+                    )}
+
+                    {form.form_type === 'payment' && form.payment_previous_form_id && (
+                      <p className="text-sm text-sky-700 mb-2">
+                        <span className="font-semibold">2º plazo de:</span>{' '}
+                        {forms.find((other) => other.id === form.payment_previous_form_id)?.title ??
+                          'formulario eliminado'}
+                        {' · ya pagadas: '}
+                        {PAYMENT_ACTIVITIES.filter((activity) =>
+                          form.payment_previous_activities?.includes(activity.key)
                         )
                           .map((activity) => activity.label)
                           .join(', ') || '—'}
@@ -2572,6 +2698,12 @@ export default function AdminPanel({
                                       : editingForm.payment_activities.filter(
                                         (key) => key !== activity.key
                                       ),
+                                    // Si se paga ahora, ya no puede contar como pagada antes.
+                                    payment_previous_activities: e.target.checked
+                                      ? editingForm.payment_previous_activities.filter(
+                                        (key) => key !== activity.key
+                                      )
+                                      : editingForm.payment_previous_activities,
                                   })
                                 }
                                 className="mt-0.5 w-5 h-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
@@ -2658,6 +2790,119 @@ export default function AdminPanel({
                         </div>
                       </div>
                     )}
+
+                    <div className="mt-6">
+                      <label className="block text-sm font-bold text-slate-700 mb-2">
+                        Segundo plazo de otro pago <span className="font-normal text-slate-400">(opcional)</span>
+                      </label>
+                      <p className="text-sm text-slate-500 mb-4">
+                        Úsalo cuando unas actividades comparten descuento por hermanos pero se pagan en
+                        momentos distintos (por ejemplo, la acampada de preconfirmación de abril respecto
+                        a las de febrero). Las actividades ya pagadas en el plazo anterior cuentan para el
+                        descuento, pero no se vuelven a cobrar: en este formulario se paga solo la
+                        diferencia hasta el nuevo total. Al elegir el plazo anterior se copian sus
+                        actividades, sus precios y sus descuentos.
+                      </p>
+
+                      <select
+                        value={editingForm.payment_previous_form_id}
+                        onChange={(e) => selectPreviousInstallment(e.target.value)}
+                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all"
+                      >
+                        <option value="">No es un segundo plazo (pago normal)</option>
+                        {getPreviousInstallmentCandidates(editingForm).map((form) => (
+                          <option key={form.id} value={form.id}>
+                            {form.title}
+                            {form.open_date
+                              ? ` · abre el ${format(parseISO(form.open_date), 'P', { locale: es })}`
+                              : ''}
+                          </option>
+                        ))}
+                      </select>
+
+                      {editingForm.payment_previous_form_id && (
+                        <div className="mt-4">
+                          <p className="text-sm font-semibold text-slate-600 mb-3">
+                            Actividades ya pagadas en el plazo anterior y su precio
+                          </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                            {PAYMENT_ACTIVITIES.filter(
+                              (activity) => !editingForm.payment_activities.includes(activity.key)
+                            ).map((activity) => {
+                              const checked = editingForm.payment_previous_activities.includes(
+                                activity.key
+                              );
+
+                              return (
+                                <div
+                                  key={activity.key}
+                                  className={`rounded-xl border transition-all ${checked
+                                    ? 'bg-sky-50 border-sky-200'
+                                    : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                                    }`}
+                                >
+                                  <label className="flex items-start gap-3 p-3 cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      onChange={(e) =>
+                                        setEditingForm({
+                                          ...editingForm,
+                                          payment_previous_activities: e.target.checked
+                                            ? [...editingForm.payment_previous_activities, activity.key]
+                                            : editingForm.payment_previous_activities.filter(
+                                              (key) => key !== activity.key
+                                            ),
+                                        })
+                                      }
+                                      className="mt-0.5 w-5 h-5 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+                                    />
+                                    <div
+                                      className={`font-bold text-sm min-w-0 ${checked ? 'text-sky-800' : 'text-slate-700'}`}
+                                    >
+                                      {activity.label}
+                                    </div>
+                                  </label>
+
+                                  {checked && (
+                                    <div className="px-3 pb-3">
+                                      <div className="relative">
+                                        <input
+                                          type="text"
+                                          inputMode="decimal"
+                                          value={
+                                            editingForm.payment_previous_activity_prices[activity.key] ?? ''
+                                          }
+                                          onChange={(e) =>
+                                            setEditingForm({
+                                              ...editingForm,
+                                              payment_previous_activity_prices: {
+                                                ...editingForm.payment_previous_activity_prices,
+                                                [activity.key]: e.target.value,
+                                              },
+                                            })
+                                          }
+                                          placeholder="85,00"
+                                          aria-label={`Precio de ${activity.label} en el plazo anterior`}
+                                          className="w-full pl-3 pr-9 py-2 bg-white border border-slate-200 rounded-lg focus:ring-4 focus:ring-sky-100 focus:border-sky-500 outline-none transition-all"
+                                        />
+                                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
+                                          €
+                                        </span>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                          <p className="text-xs text-slate-500 mt-3">
+                            Los descuentos por hermanos de arriba deben ser los mismos que los del plazo
+                            anterior para que la diferencia cuadre.
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
 
