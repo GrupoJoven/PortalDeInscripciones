@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
 
 import type { VerifyPublicFormEmailResponse } from '../types';
 
 export default function VerifyPublicFormEmailPage() {
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [message, setMessage] = useState('Verificando tu correo...');
+
+  const [accessUrl, setAccessUrl] = useState('');
 
   useEffect(() => {
     const run = async () => {
@@ -40,8 +43,11 @@ export default function VerifyPublicFormEmailPage() {
         }
 
         setStatus('success');
-        setMessage('Correo verificado correctamente. Hemos abierto el formulario en una nueva pestaña.');
+        setMessage('Correo verificado correctamente. Si el formulario no se ha abierto en otra pestaña, ábrelo con este botón.');
+        setAccessUrl(result.access_url);
 
+        // El navegador puede bloquear esta apertura automática sin avisar: por
+        // eso se muestra siempre el botón.
         window.open(result.access_url, '_blank', 'noopener,noreferrer');
       } catch (error) {
         console.error(error);
@@ -75,6 +81,18 @@ export default function VerifyPublicFormEmailPage() {
         >
           {message}
         </p>
+
+        {status === 'success' && accessUrl && (
+          <a
+            href={accessUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 font-bold text-white transition-colors hover:bg-indigo-700"
+          >
+            Abrir el formulario
+            <ArrowRight className="h-4 w-4" />
+          </a>
+        )}
 
         {status === 'loading' && (
           <div className="mt-8 w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
