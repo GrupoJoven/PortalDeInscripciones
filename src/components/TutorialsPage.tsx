@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { Backpack, CalendarCheck, ChevronDown, CirclePlay, Receipt, Shapes, Tent } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 import { TUTORIAL_CATEGORIES } from '../lib/tutorials';
 import type { TutorialCategoryId } from '../lib/tutorials';
+import PageHeader from '../layout/PageHeader';
 
 const CATEGORY_ICONS: Record<TutorialCategoryId, LucideIcon> = {
   'inicio-curso': CalendarCheck,
@@ -55,24 +55,15 @@ export default function TutorialsPage() {
     });
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
-      <div className="text-center mb-10">
-        <div className="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto mb-5">
-          <CirclePlay className="w-7 h-7" />
-        </div>
-        <motion.h1
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-4xl font-extrabold text-slate-900 tracking-tight mb-4"
-        >
-          Tutoriales
-        </motion.h1>
-        <p className="text-slate-600 max-w-xl mx-auto">
+    <div>
+      <PageHeader title="Tutoriales" icon={CirclePlay}>
+        <p>
           Vídeos que te enseñan, paso a paso, cómo entrar en los formularios y rellenarlos. Elige qué
           formulario quieres hacer.
         </p>
-      </div>
+      </PageHeader>
 
+      <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-12">
       <div className="grid gap-3 sm:grid-cols-2">
         {TUTORIAL_CATEGORIES.map((category) => {
           const Icon = CATEGORY_ICONS[category.id];
@@ -85,25 +76,22 @@ export default function TutorialsPage() {
               type="button"
               onClick={() => selectCategory(category.id)}
               aria-pressed={isSelected}
-              className={`sm:odd:last:col-span-2 flex sm:flex-col items-center sm:items-start gap-4 sm:gap-3 text-left p-4 sm:p-5 rounded-3xl border transition-colors ${
+              className={`sm:odd:last:col-span-2 flex items-start gap-4 text-left p-4 sm:p-5 rounded-xl border-2 border-slate-900 text-slate-900 transition-colors ${
                 isSelected
-                  ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-200'
-                  : 'bg-white border-slate-200 text-slate-900 hover:border-indigo-300 hover:bg-indigo-50'
+                  ? 'bg-luz'
+                  : 'bg-white hover:bg-luz-suave'
               }`}
             >
-              <span
-                className={`w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 ${
-                  isSelected ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700'
-                }`}
-              >
-                <Icon className="w-6 h-6" />
-              </span>
+              <Icon
+                className={`h-9 w-9 flex-shrink-0 ${isSelected ? 'text-slate-900' : 'text-indigo-600'}`}
+                strokeWidth={1.75}
+              />
               <span className="min-w-0">
-                <span className="block font-bold leading-tight">{category.title}</span>
-                <span className={`block text-sm mt-1 ${isSelected ? 'text-indigo-100' : 'text-slate-500'}`}>
+                <span className="block font-titulo text-xl font-bold leading-tight">{category.title}</span>
+                <span className={`block mt-1 ${isSelected ? 'text-slate-900' : 'text-slate-700'}`}>
                   {category.description}
                 </span>
-                <span className={`block text-xs font-semibold mt-2 ${isSelected ? 'text-indigo-100' : 'text-indigo-600'}`}>
+                <span className={`block text-sm font-bold mt-2 ${isSelected ? 'text-slate-900' : 'text-indigo-700'}`}>
                   {count === 1 ? '1 vídeo' : `${count} vídeos`}
                 </span>
               </span>
@@ -111,10 +99,12 @@ export default function TutorialsPage() {
           );
         })}
       </div>
+      </div>
 
       {selectedCategory ? (
-        <div ref={listRef} className="scroll-mt-28 mt-10">
-          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight mb-4">{selectedCategory.title}</h2>
+        <div ref={listRef} className="scroll-mt-20 mt-10 bg-luz-suave px-4 py-10 sm:px-6 sm:py-12">
+          <div className="mx-auto max-w-[45rem]">
+          <h2 className="text-3xl font-extrabold text-slate-900 mb-5">{selectedCategory.title}</h2>
 
           <div className="space-y-3">
             {selectedCategory.tutorials.map((tutorial) => {
@@ -125,8 +115,8 @@ export default function TutorialsPage() {
                   key={tutorial.id}
                   id={tutorial.id}
                   ref={isOpen ? openVideoRef : undefined}
-                  className={`scroll-mt-28 bg-white rounded-3xl border ${
-                    isOpen ? 'border-indigo-400 ring-4 ring-indigo-100' : 'border-slate-200'
+                  className={`scroll-mt-28 bg-white rounded-xl border-2 border-slate-900${
+                    isOpen ? '' : ' hover:bg-indigo-50'
                   }`}
                 >
                   <button
@@ -137,11 +127,11 @@ export default function TutorialsPage() {
                   >
                     <CirclePlay className="w-8 h-8 text-indigo-600 flex-shrink-0" />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-lg font-bold text-slate-900 leading-tight">{tutorial.title}</span>
-                      <span className="block text-slate-600 mt-1">{tutorial.description}</span>
+                      <span className="block font-titulo text-xl font-bold text-slate-900 leading-tight">{tutorial.title}</span>
+                      <span className="block text-slate-700 mt-1">{tutorial.description}</span>
                     </span>
                     <ChevronDown
-                      className={`w-5 h-5 text-slate-400 flex-shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                      className={`w-5 h-5 text-slate-600 flex-shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
                     />
                   </button>
 
@@ -152,7 +142,7 @@ export default function TutorialsPage() {
                         controls
                         playsInline
                         preload="metadata"
-                        className="w-full aspect-video rounded-2xl bg-slate-900"
+                        className="w-full aspect-video rounded-lg bg-slate-900"
                       >
                         Tu navegador no puede reproducir este vídeo.{' '}
                         <a href={tutorial.videoUrl} target="_blank" rel="noopener noreferrer" className="underline">
@@ -166,9 +156,10 @@ export default function TutorialsPage() {
               );
             })}
           </div>
+          </div>
         </div>
       ) : (
-        <p className="mt-8 text-center text-slate-500">Elige una sección para ver sus vídeos.</p>
+        <p className="mx-auto mt-8 max-w-3xl px-4 text-lg text-slate-700 sm:px-6">Elige una sección para ver sus vídeos.</p>
       )}
     </div>
   );

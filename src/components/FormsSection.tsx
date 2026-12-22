@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
-import { motion } from 'motion/react';
 import { Clock } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 
 import FormCard from './FormCard';
 import type { PublicHomeForm } from '../types';
@@ -11,7 +9,6 @@ type FormsSectionProps = {
   description: string;
   /** Aviso opcional bajo la descripción, antes de las tarjetas. */
   notice?: ReactNode;
-  icon: LucideIcon;
   availableForms: PublicHomeForm[];
   upcomingForms: PublicHomeForm[];
   /** Qué decir cuando no hay ningún formulario: el porqué y qué hacer. */
@@ -28,7 +25,6 @@ export default function FormsSection({
   title,
   description,
   notice,
-  icon: Icon,
   availableForms,
   upcomingForms,
   emptyMessage,
@@ -39,68 +35,44 @@ export default function FormsSection({
 
   return (
     <section>
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-8"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
-            <Icon className="w-5 h-5" />
-          </div>
-          <h2 className="text-3xl font-bold text-slate-900 tracking-tight">{title}</h2>
-        </div>
-        <p className="mt-3 text-slate-600">{description}</p>
+      <div className="mb-8 max-w-2xl">
+        <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">{title}</h2>
+        <p className="mt-2 text-lg text-slate-700">{description}</p>
         {notice && <div className="mt-4">{notice}</div>}
-      </motion.div>
+      </div>
 
       {loading ? (
-        <div className="text-center py-16 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
+        <div className="text-center py-14 bg-white rounded-xl">
           <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-slate-500 font-medium">Cargando formularios...</p>
+          <p className="text-slate-600 font-medium">Cargando formularios...</p>
         </div>
       ) : isEmpty ? (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-center px-6 py-14 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200"
-        >
-          <div className="bg-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
-            <Clock className="w-8 h-8 text-slate-400" />
-          </div>
-
-          <div className="mx-auto max-w-md text-slate-600">{emptyMessage}</div>
-        </motion.div>
+        <div className="flex flex-col sm:flex-row gap-4 px-6 py-8 sm:p-8 bg-white rounded-xl">
+          <Clock className="w-8 h-8 flex-shrink-0 text-indigo-600" />
+          <div className="max-w-xl text-slate-700">{emptyMessage}</div>
+        </div>
       ) : (
         <>
           {availableForms.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-            >
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {availableForms.map((form) => (
                 <FormCard key={form.id} form={form} onAccessClick={onAccessClick} />
               ))}
-            </motion.div>
+            </div>
           )}
 
           {upcomingForms.length > 0 && (
             <div className={availableForms.length > 0 ? 'mt-10' : ''}>
-              <h3 className="flex items-center gap-2 text-xl font-bold text-slate-700 mb-6">
-                <Clock className="w-5 h-5 text-slate-400" />
+              <h3 className="flex items-center gap-2 text-2xl font-bold text-slate-900 mb-5">
+                <Clock className="w-5 h-5 text-slate-600" />
                 Próximamente
               </h3>
 
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-              >
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {upcomingForms.map((form) => (
                   <FormCard key={form.id} form={form} onAccessClick={onAccessClick} />
                 ))}
-              </motion.div>
+              </div>
             </div>
           )}
         </>

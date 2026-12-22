@@ -1,6 +1,10 @@
 import type { User } from '@supabase/supabase-js';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import NavigationBar from './NavigationBar';
+
+// Páginas para familias con el aspecto de la portada (ver «.para-familias» en
+// index.css). El resto (panel, verificaciones) sigue con el aspecto general.
+const FAMILY_PATHS = ['/', '/tutoriales', '/calculadora-pagos'];
 
 interface Props {
   user: User | null;
@@ -9,9 +13,14 @@ interface Props {
 }
 
 export default function AppLayout({ user, onLogout, children }: Props) {
+  const path = useLocation().pathname.replace(/\/+$/, '') || '/';
+  const forFamilies = FAMILY_PATHS.includes(path);
+
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
-      <NavigationBar user={user} onLogout={onLogout} />
+    <div
+      className={`min-h-screen font-sans text-slate-900 ${forFamilies ? 'para-familias bg-white' : 'bg-slate-50'}`}
+    >
+      <NavigationBar user={user} onLogout={onLogout} onSky={forFamilies} />
 
       <main>{children}</main>
 

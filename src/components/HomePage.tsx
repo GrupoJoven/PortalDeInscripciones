@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { X, Mail, Lock, AlertCircle, ShieldCheck, UserRound, Globe, BookOpen, Calculator, CirclePlay, MessageCircleQuestion, KeyRound, UserPlus, ChevronDown, RefreshCw, CircleCheck } from 'lucide-react';
+import { X, Mail, Lock, AlertCircle, ShieldCheck, BookOpen, Calculator, CirclePlay, MessageCircleQuestion, KeyRound, UserPlus, ChevronDown, RefreshCw, CircleCheck } from 'lucide-react';
 
 import { supabase } from '../lib/supabaseClient';
 import { isFormCurrentlyOpen } from '../types';
@@ -549,128 +549,157 @@ export default function HomePage() {
   }, [showMyForms, verifiedPublicId]);
 
   return (
-    <div className="max-w-5xl mx-auto px-6 pt-8 pb-12 sm:pt-12">
-      <header className="text-center">
-        <motion.img
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          src="https://pqycvrpdyebshkfaxzmi.supabase.co/storage/v1/object/public/public_media/logo-limpio-normal-1-removebg-preview.png"
-          alt="Logo Grupo Joven"
-          className="mx-auto h-12 sm:h-16 w-auto object-contain"
-        />
+    <div className="overflow-x-clip">
+      {/* La fachada de la parroquia: el logotipo hace de rosetón y las dos
+          opciones son sus dos puertas. */}
+      <div className="relative z-10 -mt-px border-b-[3px] border-slate-900 bg-cielo">
+        <div className="mx-auto grid max-w-xl gap-x-12 px-4 pt-4 sm:px-6 sm:pt-8 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_minmax(0,38rem)] lg:pt-6 xl:gap-x-16">
+          <header className="lg:self-center lg:pb-16">
+            <h1 className="text-[2rem] sm:text-5xl xl:text-6xl font-extrabold leading-[1.05] text-slate-900 text-balance">
+              Inscribe a tu hijo/a en las actividades del Grupo Joven
+            </h1>
+            <p className="mt-3 sm:mt-5 text-lg sm:text-2xl leading-snug text-slate-900 text-pretty">
+              Para empezar, dinos en qué caso está tu hijo/a.
+            </p>
+          </header>
 
-        <motion.h1
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mt-4 text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight text-balance"
-        >
-          Inscribe a tu hijo/a en las actividades del Grupo Joven
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.15 }}
-          className="mt-3 sm:mt-4 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed"
-        >
-          Para empezar, dinos en qué caso está tu hijo/a.
-        </motion.p>
-      </header>
-
-      <div
-        role="group"
-        aria-label="¿En qué caso está tu hijo/a?"
-        className="mt-6 sm:mt-12 max-w-3xl mx-auto grid gap-3 sm:gap-5 sm:grid-cols-2"
-      >
-        {([
-          {
-            id: 'code' as const,
-            icon: KeyRound,
-            title: (
-              <>
-                Tengo el <span className="whitespace-nowrap">código SANP-</span> de mi hijo/a
-              </>
-            ),
-            detail: 'Para Preconfirmación y Confirmación.',
-            action: 'Escribir el código',
-            panelId: 'puerta-codigo',
-          },
-          {
-            id: 'public' as const,
-            icon: UserPlus,
-            title: 'Mi hijo/a es nuevo/a, es de Comunión o es de Postcomunión',
-            detail: 'Por eso no tengo código.',
-            action: 'Ver los formularios públicos',
-            panelId: 'puerta-publicos',
-          },
-        ]).map(({ id, icon: DoorIcon, title, detail, action, panelId }) => {
-          const selected = door === id;
-
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => handleDoorClick(id)}
-              aria-expanded={selected}
-              aria-controls={panelId}
-              className={`group flex w-full gap-4 rounded-3xl border-2 p-5 sm:flex-col sm:gap-5 sm:p-7 text-left transition-[background-color,border-color,box-shadow] duration-200 outline-none focus-visible:ring-4 focus-visible:ring-indigo-200 focus-visible:ring-offset-2 ${
-                selected
-                  ? 'border-indigo-600 bg-indigo-600 text-white shadow-lg shadow-indigo-200'
-                  : 'border-slate-200 bg-white text-slate-900 shadow-sm hover:border-indigo-300 hover:shadow-md'
-              }`}
+          <div className="relative mt-8 sm:mt-12 lg:mt-8">
+            {/* Tejado a dos aguas con su cruz. */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 34"
+              className="absolute left-1/2 top-0 h-8 w-6 -translate-x-1/2 -translate-y-[85%] sm:h-12 sm:w-9 text-slate-900"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3.4"
+              strokeLinecap="round"
             >
-              {/* La puerta elegida se enciende en Índigo confianza: es la decisión
-                  que ordena el resto de la portada. */}
-              <span
-                className={`flex h-12 w-12 sm:h-14 sm:w-14 flex-shrink-0 items-center justify-center rounded-2xl transition-colors ${
-                  selected ? 'bg-white text-indigo-700' : 'bg-indigo-600 text-white'
-                }`}
+              <path d="M12 2.5C12.4 12 11.7 22 12 32M3.5 11.6C9 11 15 11.5 20.5 11" />
+            </svg>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              className="-mb-px block h-24 w-full overflow-visible sm:h-40 text-slate-900"
+            >
+              <path d="M2.5 100V95L50 1L97.5 95V100Z" fill="white" />
+              <path
+                d="M0 99C17 67 33 33 50 1C67 34 83 66 100 99"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+
+            <div className="relative mx-[2.5%] border-x-[3px] border-slate-900 bg-white px-2 pt-5 sm:px-6 sm:pt-10">
+              <img
+                src="https://pqycvrpdyebshkfaxzmi.supabase.co/storage/v1/object/public/public_media/logo-limpio-normal-1-removebg-preview.png"
+                alt="Logo Grupo Joven"
+                className="absolute left-1/2 top-0 h-24 w-auto -translate-x-1/2 -translate-y-[72%] object-contain sm:h-44"
+              />
+
+              <div
+                role="group"
+                aria-label="¿En qué caso está tu hijo/a?"
+                className="grid grid-cols-2 gap-2 sm:gap-6"
               >
-                <DoorIcon className="h-6 w-6" />
-              </span>
+                {([
+                  {
+                    id: 'code' as const,
+                    icon: KeyRound,
+                    title: (
+                      <>
+                        Tengo el <span className="whitespace-nowrap">código SANP-</span> de mi hijo/a
+                      </>
+                    ),
+                    detail: 'Para Preconfirmación y Confirmación.',
+                    action: 'Escribir el código',
+                    panelId: 'puerta-codigo',
+                  },
+                  {
+                    id: 'public' as const,
+                    icon: UserPlus,
+                    title: 'Mi hijo/a es nuevo/a, es de Comunión o es de Postcomunión',
+                    detail: 'Por eso no tengo código.',
+                    action: 'Ver los formularios públicos',
+                    panelId: 'puerta-publicos',
+                  },
+                ]).map(({ id, icon: DoorIcon, title, detail, action, panelId }) => {
+                  const selected = door === id;
 
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="block text-xl sm:text-2xl font-extrabold leading-tight tracking-tight text-balance">
-                  {title}
-                </span>
-                <span
-                  className={`mt-2 block text-sm sm:text-base ${selected ? 'text-indigo-100' : 'text-slate-600'}`}
-                >
-                  {detail}
-                </span>
+                  return (
+                    <div key={id} className="relative">
+                      {/* El marco se ilumina al pasar por encima: la luz asoma
+                          por las rendijas antes de abrir. */}
+                      <button
+                        type="button"
+                        onClick={() => handleDoorClick(id)}
+                        aria-expanded={selected}
+                        aria-controls={panelId}
+                        className={`puerta group block h-full w-full border-[3px] border-b-0 border-slate-900 p-1 pb-0 sm:p-2 sm:pb-0 text-center transition-colors focus-visible:outline-4 focus-visible:outline-offset-4 ${
+                          selected ? 'bg-luz' : 'bg-white hover:bg-luz'
+                        }`}
+                      >
+                        <span className="puerta relative block h-full overflow-hidden bg-luz">
+                          <span aria-hidden="true" className="puerta-hoja" />
+                          <span aria-hidden="true" className="puerta-hoja" />
 
-                <span
-                  className={`mt-4 sm:mt-auto sm:pt-6 flex items-center justify-between gap-3 text-sm sm:text-base font-bold ${
-                    selected ? 'text-white' : 'text-indigo-700'
-                  }`}
-                >
-                  {action}
-                  <ChevronDown
-                    className={`h-5 w-5 flex-shrink-0 transition-transform duration-200 ${
-                      selected ? 'rotate-180' : 'group-hover:translate-y-0.5'
-                    }`}
-                  />
-                </span>
-              </span>
-            </button>
-          );
-        })}
+                          <span
+                            className={`relative flex h-full flex-col items-center px-1.5 max-[359px]:px-1 pb-3 pt-7 sm:px-5 sm:pb-6 sm:pt-14 transition-colors duration-200 ${
+                              selected ? 'text-slate-900' : 'text-white'
+                            }`}
+                          >
+                            <DoorIcon className="h-8 w-8 flex-shrink-0 sm:h-11 sm:w-11" strokeWidth={1.75} />
+
+                            <span className="mt-3 sm:mt-5 block max-w-full break-words font-titulo text-[1.0625rem] max-[359px]:text-[0.9375rem] sm:text-2xl font-bold leading-[1.15] text-balance">
+                              {title}
+                            </span>
+                            <span className="mt-2 mb-4 sm:mb-6 block max-w-full text-sm sm:text-base leading-snug text-balance">
+                              {detail}
+                            </span>
+
+                            <span
+                              className={`mt-auto flex min-h-11 w-full items-center justify-center gap-1 sm:gap-2 rounded-md px-1.5 py-2 sm:px-3 text-sm sm:text-base font-bold leading-tight transition-colors ${
+                                selected ? 'bg-indigo-600 text-white' : 'bg-white text-indigo-700'
+                              }`}
+                            >
+                              {action}
+                              <ChevronDown
+                                className={`h-5 w-5 flex-shrink-0 transition-transform duration-200 max-[359px]:hidden ${
+                                  selected ? 'rotate-180' : ''
+                                }`}
+                              />
+                            </span>
+                          </span>
+                        </span>
+                      </button>
+
+                      {selected && <span aria-hidden="true" className="puerta-luz" />}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-
 
       {door === 'code' && (
         <motion.div
           key="puerta-codigo"
           id="puerta-codigo"
           ref={codePanelRef}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-8 sm:mt-10 scroll-mt-28"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.25, delay: 0.15 }}
+          className="mt-[4.5rem] scroll-mt-40 bg-luz-suave px-4 pb-14 pt-4 sm:px-6 sm:pb-16"
         >
           <div className="max-w-md mx-auto">
             <form onSubmit={handleCheckAccess}>
-              <label htmlFor="public-id" className="block text-sm font-bold text-slate-700 mb-2">
+              <label htmlFor="public-id" className="block font-titulo text-2xl font-bold text-slate-900 mb-3">
                 Código de tu hijo/a
               </label>
 
@@ -689,7 +718,7 @@ export default function HomePage() {
                       <CircleCheck className="h-5 w-5 text-green-700" aria-hidden="true" />
                     </motion.span>
                   ) : (
-                    <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                    <Lock className="h-5 w-5 text-slate-500 group-focus-within:text-indigo-600 transition-colors" />
                   )}
                 </div>
 
@@ -708,13 +737,13 @@ export default function HomePage() {
                   aria-describedby={
                     error ? 'public-id-error' : codeChangedSinceCheck ? 'public-id-changed' : undefined
                   }
-                  className={`block w-full pl-12 pr-28 py-4 bg-white border rounded-2xl ${showMyForms ? 'border-green-600' : 'border-slate-200'} focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all text-lg shadow-sm placeholder:text-slate-500`}
+                  className={`block w-full pl-12 pr-28 py-4 bg-white border-2 rounded-xl ${showMyForms ? 'border-green-700' : 'border-slate-900'} focus:ring-4 focus:ring-indigo-200 focus:border-indigo-600 outline-none transition-all text-lg placeholder:text-slate-500`}
                 />
 
                 <button
                   type="submit"
                   disabled={checkingAccess}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 min-h-10 px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold text-sm hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 min-h-11 px-4 py-2 bg-indigo-600 text-white rounded-lg font-bold hover:bg-indigo-700 transition-colors disabled:opacity-50"
                 >
                   {checkingAccess ? 'Verificando...' : 'Verificar'}
                 </button>
@@ -725,7 +754,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setShowPublicIdRecovery(true)}
-                className="min-h-11 text-sm font-semibold text-indigo-600 hover:text-indigo-700 underline-offset-4 hover:underline"
+                className="min-h-11 font-semibold text-indigo-700 underline underline-offset-4 hover:text-indigo-800"
               >
                 ¿No sabes el código de tu hijo/a?
               </button>
@@ -770,7 +799,7 @@ export default function HomePage() {
               <p
                 id="public-id-changed"
                 role="status"
-                className="mt-2 text-sm font-medium text-slate-700 bg-slate-100 p-3 rounded-xl"
+                className="mt-2 text-sm font-medium text-slate-800 bg-white p-3 rounded-xl"
               >
                 Has cambiado el código. Pulsa «Verificar» para ver los formularios de este código.
               </p>
@@ -782,12 +811,12 @@ export default function HomePage() {
           </div>
 
           {showMyForms && (
-            <div ref={myFormsRef} className="mt-12 scroll-mt-24">
+            <div ref={myFormsRef} className="mx-auto mt-12 max-w-[69rem] scroll-mt-28">
               <FormsSection
                 title="Tus formularios"
                 description={`Formularios del código ${verifiedPublicId}. Se abrirán con sus datos ya rellenados.`}
                 notice={
-                  <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
+                  <div className="flex items-start gap-2 bg-white border border-amber-700 rounded-lg px-4 py-3">
                     <AlertCircle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
                     <p className="text-sm font-semibold text-amber-800">
                       No cambies ninguno de los datos que vienen rellenados, ni siquiera el email:
@@ -796,7 +825,6 @@ export default function HomePage() {
                     </p>
                   </div>
                 }
-                icon={UserRound}
                 availableForms={myForms.available}
                 upcomingForms={myForms.upcoming}
                 emptyMessage={
@@ -815,10 +843,8 @@ export default function HomePage() {
 
               {/* Muchas familias tienen más de un hijo en el Grupo Joven, y cada
                   uno tiene su propio código. */}
-              <div className="mt-10 flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5">
-                <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                  <UserPlus className="h-5 w-5" />
-                </span>
+              <div className="mt-10 flex flex-col sm:flex-row sm:items-center gap-4 rounded-xl bg-white p-5">
+                <UserPlus className="h-7 w-7 flex-shrink-0 text-indigo-600" />
                 <p className="flex-1 text-slate-700">
                   <span className="font-bold text-slate-900">¿Tienes otro hijo/a en Preconfirmación o Confirmación?</span>{' '}
                   Cada uno tiene su propio código.
@@ -826,7 +852,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={startAnotherCode}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-indigo-200 px-4 text-sm font-bold text-indigo-700 hover:border-indigo-400 hover:bg-indigo-50 transition-colors"
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-indigo-600 px-4 font-bold text-indigo-700 hover:bg-indigo-50 transition-colors"
                 >
                   Escribir otro código
                 </button>
@@ -841,23 +867,19 @@ export default function HomePage() {
           key="puerta-publicos"
           id="puerta-publicos"
           ref={publicFormsSectionRef}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-10 sm:mt-12 scroll-mt-28"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.25, delay: 0.15 }}
+          className="mt-[4.5rem] scroll-mt-40 bg-luz-suave px-4 pb-14 pt-4 sm:px-6 sm:pb-16"
         >
+          <div className="mx-auto max-w-[69rem]">
           {publicFormsError && !loadingPublic ? (
             <section>
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
-                  <Globe className="w-5 h-5" />
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                  Formularios públicos
-                </h2>
-              </div>
+              <h2 className="mb-6 text-3xl sm:text-4xl font-extrabold text-slate-900">
+                Formularios públicos
+              </h2>
 
-              <div role="alert" className="flex flex-col sm:flex-row sm:items-center gap-3 text-red-700 bg-red-50 p-4 rounded-2xl border border-red-200">
+              <div role="alert" className="flex flex-col sm:flex-row sm:items-center gap-3 text-red-700 bg-red-50 p-4 rounded-xl border border-red-200">
                 <div className="flex items-center gap-2 flex-1">
                   <AlertCircle className="w-5 h-5 flex-shrink-0" />
                   <span className="text-sm font-medium">{publicFormsError}</span>
@@ -876,7 +898,6 @@ export default function HomePage() {
             <FormsSection
               title="Formularios públicos"
               description="Para niños/as nuevos, de Comunión o de Postcomunión. No necesitas código."
-              icon={Globe}
               availableForms={openForms.available}
               upcomingForms={openForms.upcoming}
               emptyMessage={
@@ -894,43 +915,44 @@ export default function HomePage() {
               onAccessClick={handleFormAccessClick}
             />
           )}
+          </div>
         </motion.div>
       )}
 
       <nav
         aria-label="Ayuda"
-        className="mt-12 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm"
+        className="mx-auto mt-12 grid max-w-6xl grid-cols-2 gap-x-4 gap-y-6 px-4 sm:mt-16 sm:px-6 lg:grid-cols-4 lg:pr-56"
       >
         <button
           type="button"
           onClick={() => setAssistantOpen(true)}
-          className="inline-flex min-h-11 items-center gap-2 font-bold text-indigo-700 hover:text-indigo-800 underline-offset-4 hover:underline"
+          className="flex min-h-11 flex-col items-start gap-2 text-left text-lg font-bold leading-snug text-indigo-700 hover:text-indigo-800 underline-offset-4 hover:underline"
         >
-          <MessageCircleQuestion className="w-4 h-4 flex-shrink-0" />
+          <MessageCircleQuestion className="h-8 w-8 flex-shrink-0" strokeWidth={1.75} />
           Te ayudamos paso a paso
         </button>
         <Link
           to="/tutoriales"
-          className="inline-flex min-h-11 items-center gap-2 font-bold text-indigo-700 hover:text-indigo-800 underline-offset-4 hover:underline"
+          className="flex min-h-11 flex-col items-start gap-2 text-left text-lg font-bold leading-snug text-indigo-700 hover:text-indigo-800 underline-offset-4 hover:underline"
         >
-          <CirclePlay className="w-4 h-4 flex-shrink-0" />
+          <CirclePlay className="h-8 w-8 flex-shrink-0" strokeWidth={1.75} />
           Vídeos tutoriales
         </Link>
         <a
           href={PORTAL_GUIDE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-2 font-bold text-indigo-700 hover:text-indigo-800 underline-offset-4 hover:underline"
+          className="flex min-h-11 flex-col items-start gap-2 text-left text-lg font-bold leading-snug text-indigo-700 hover:text-indigo-800 underline-offset-4 hover:underline"
         >
-          <BookOpen className="w-4 h-4 flex-shrink-0" />
+          <BookOpen className="h-8 w-8 flex-shrink-0" strokeWidth={1.75} />
           Guía del portal (PDF)
           <span className="sr-only">, se abre en otra pestaña</span>
         </a>
         <Link
           to="/calculadora-pagos"
-          className="inline-flex min-h-11 items-center gap-2 font-bold text-emerald-700 hover:text-emerald-800 underline-offset-4 hover:underline"
+          className="flex min-h-11 flex-col items-start gap-2 text-left text-lg font-bold leading-snug text-emerald-700 hover:text-emerald-800 underline-offset-4 hover:underline"
         >
-          <Calculator className="w-4 h-4 flex-shrink-0" />
+          <Calculator className="h-8 w-8 flex-shrink-0" strokeWidth={1.75} />
           Calculadora de pagos
         </Link>
       </nav>

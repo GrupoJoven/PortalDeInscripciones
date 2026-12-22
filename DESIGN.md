@@ -193,6 +193,18 @@ El sistema se apoya entero en los valores por defecto de Tailwind CSS v4 (paleta
 - Esquinas muy redondeadas (de 12 a 24px) y botones anchos y altos, pensados para el dedo.
 - Tipografía del sistema, con títulos en negrita extra y ligeramente apretados.
 
+## Páginas para familias: «Las dos puertas de la parroquia»
+
+La portada (`/`), los tutoriales (`/tutoriales`) y la calculadora (`/calculadora-pagos`) comparten un aspecto propio: cercano, claro y cristiano. El resto del portal (panel, verificaciones) sigue el sistema general de este documento. Lo que aquí se dice manda sobre lo general solo dentro de la clase `.para-familias`, que `AppLayout` pone en esas rutas y que alcanza también a la barra, el pie, el asistente y los modales que se abren desde ellas.
+
+- **La idea:** la fachada de una parroquia dibujada a tinta, con el mismo trazo que el logotipo del Grupo Joven. El logotipo hace de rosetón y las dos opciones son dos puertas de medio punto. Al pulsar una, sus hojas se recogen hacia los lados y la luz cae al suelo hasta el contenido que había detrás. Es el único gesto llamativo de la página; todo lo demás se queda quieto.
+- **Color:** **Azul manto** (#1d4fa3, hover #173f85) sustituye al Índigo confianza como único color de acción (se consigue redefiniendo la familia `indigo` dentro de `.para-familias`). **Cielo** (#bbdcf3) para la barra y el fondo de la fachada. **Luz** (#ffd45c) solo para lo que está abierto o elegido (la puerta, la sección de tutoriales). **Luz suave** (#fff3c9) para el contenido que eso muestra y para los estados vacíos. La tinta es Pizarra tinta. Esmeralda, ámbar, cielo info y rojo conservan su significado.
+- **Tipografía:** **Sansita** (700 y 800) en los títulos y **Atkinson Hyperlegible Next** en el texto, elegida por su legibilidad. Como cruza siempre el cero, los importes van con la letra del sistema (clase `importe`). Se sirven desde el propio portal (`@fontsource`), sin peticiones a terceros.
+- **Trazo:** líneas de tinta de 3px en la fachada y de 2px en las tarjetas y el campo del código. Sin sombras en reposo ni insignias de icono junto a los títulos.
+- **Páginas interiores:** la cabecera (`PageHeader`) repite el cielo y la línea de suelo, con el título a la izquierda y una sola puerta pequeña con el icono a la derecha (oculta en el móvil): azul, o Esmeralda pagos si la página es de dinero. La fachada completa es solo de la portada. En los tutoriales, la sección elegida se pone de color Luz y sus vídeos van sobre Luz suave, igual que al abrir una puerta. En la calculadora, los pagos llevan borde Esmeralda, los segundos plazos borde Cielo info, y los botones de sumar y restar miden 44px.
+- **Composición de la portada:** texto a la izquierda y fachada a la derecha desde 1024px. Por debajo, el texto va arriba y las dos puertas siguen una al lado de la otra, para que quepan en la primera pantalla del móvil.
+- **Movimiento:** la apertura dura 380ms y se anula con `prefers-reduced-motion`.
+
 ## Colors
 
 La paleta es fría y neutra, con pizarra para el texto y la estructura. Encima hay un índigo saturado para la acción y familias tintadas que comunican el tipo de aviso.
@@ -233,7 +245,7 @@ La paleta es fría y neutra, con pizarra para el texto y la estructura. Encima h
 **Fuente única:** la pila de sistema de Tailwind (`ui-sans-serif, system-ui, sans-serif`), que en Windows se ve como Segoe UI y en iOS y macOS como San Francisco. Así parece nativa en cada dispositivo y carga al instante. **Monoespaciada:** `ui-monospace`, solo para identificadores y códigos (`SANP-XXXX-XXX`) en los campos.
 
 ### Hierarchy
-- **Display** (800, 3rem, interlineado 1, tracking -0.025em): solo el titular de la portada. Las cabeceras de las páginas internas usan Headline.
+- **Display** (800, 3rem, interlineado 1, tracking -0.025em): reservado (el titular de la portada usa Sansita, ver «Páginas para familias»). Las cabeceras de las páginas internas usan Headline.
 - **Headline** (700, 1.875rem, tracking -0.025em): títulos de sección («Tus formularios», «Calculadora de pagos») y cabeceras de página.
 - **Title** (700, 1.25rem): títulos de las tarjetas de formulario y subtítulos de grupo («Próximamente»).
 - **Lead** (400, 1.25rem, interlineado 1.625, con un ancho máximo de unos 42rem): la frase que explica, bajo el titular.
@@ -286,12 +298,12 @@ Son grandes, en negrita y dicen lo que hacen, con mayúscula solo al principio (
 - **Checkbox:** de 20px, esquinas de 4px, borde Pizarra borde fuerte y marca índigo.
 
 ### Cards
-**Puertas de la portada:** las dos opciones con las que empieza la portada («Tengo el código SANP- de mi hijo/a» y «Mi hijo/a es nuevo/a, es de Comunión o es de Postcomunión»). Son el momento más fuerte de la página: paneles de esquinas de 24px y borde de 2px, con el icono en una baldosa Índigo confianza de 48–56px, el título en Headline (20–24px, extrabold) y abajo la acción en negrita con un chevrón («Escribir el código», «Ver los formularios públicos»). En reposo son blancas con borde Pizarra borde; la puerta elegida se enciende entera en Índigo confianza con texto blanco y la baldosa se invierte a blanca. En el móvil el icono va a la izquierda para que las dos quepan en la primera pantalla; desde 640px van en columna, una al lado de la otra y con la misma altura.
+**Puertas de la portada:** ver «Páginas para familias». Cerradas son azules con el texto blanco y la acción en una placa blanca; al pasar por encima, el marco se ilumina; abiertas son de color Luz con texto en tinta y la placa azul.
 
-**Tarjeta de formulario:** blanca, con borde Pizarra borde, esquinas de 16px, 24px de padding y sombra de reposo. Lleva el título (Title), la insignia de estado, la descripción recortada a cuatro líneas con «Leer más», los avisos tintados según el tipo (pago, segundo plazo, DNI) en 14px, las fechas con icono de calendario en Pizarra suave y los botones. Si el formulario ya está respondido, la tarjeta mantiene su contraste completo y lleva una nota de texto debajo que lo explica.
+**Tarjeta de formulario:** blanca, con borde de 2px en Pizarra tinta (Esmeralda pagos si es de pago), esquinas de 12px y sin sombra. Lleva arriba la insignia de estado y debajo el título en Sansita de 24px, la descripción recortada a cuatro líneas con «Leer más», los avisos tintados según el tipo (pago, segundo plazo, DNI) en 14px, las fechas con icono de calendario y los botones, alineados abajo entre tarjetas vecinas. Si el formulario ya está respondido, lleva una nota de texto debajo que lo explica.
 
 ### Chips
-**Insignia de estado:** píldora de 4px × 10px en Label, en mayúsculas y con tracking ancho. «Abierto» va en Verde activo, «Ya respondido» en Cielo info y «Próximamente» en Pizarra, cada uno sobre su fondo suave.
+**Insignia de estado:** píldora de 14px en negrita, sin mayúsculas forzadas. «Abierto» va en Verde activo, «Ya respondido» en Cielo info y «Próximamente» en Pizarra, cada uno sobre su fondo suave.
 
 ### Notices
 **Aviso tintado:** fila con icono de 16px y texto de 12–14px en semibold, sobre fondo, borde y texto de la misma familia (Esmeralda, Ámbar, Cielo o Rojo). Esquinas de 12px y 10px × 12px de padding. Los errores de página aparecen con una pequeña animación de entrada (opacidad y 10px de desplazamiento).
@@ -305,10 +317,10 @@ Son grandes, en negrita y dicen lo que hacen, con mayúscula solo al principio (
 El panel es blanco, con esquinas de 24px, borde Pizarra borde, sombra de modal y 24px de padding, y su ancho va de 28 a 42rem según el contenido. Se abre sobre una capa oscura translúcida con desenfoque y entra con opacidad y una escala de 0.95–0.98 a 1.
 
 ### Section header
-Insignia de icono de 44px (esquinas de 16px, Índigo confianza suave e icono índigo de 20px) junto a un título Headline, y debajo una línea de texto en Pizarra texto.
+Título en Sansita (30–36px) alineado a la izquierda y debajo una línea de texto de 18px. Sin insignia de icono.
 
 ### Empty and loading states
-Bloque centrado con 64px de padding vertical, fondo Pizarra fondo, borde discontinuo de 2px y esquinas de 24px. Contiene un spinner circular índigo de 48px o un icono en círculo blanco, y una frase en Pizarra suave.
+Bloque blanco con esquinas de 12px. Contiene un spinner circular azul de 48px, o un icono de reloj a la izquierda y el mensaje que explica por qué no hay nada y qué hacer.
 
 ## Do's and Don'ts
 

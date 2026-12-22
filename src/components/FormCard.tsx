@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import { ArrowRight, Calendar, FileText, ShieldCheck, IdCard, CircleCheck, Receipt } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -60,27 +59,23 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col gap-3"
-    >
+    <div className="flex flex-col gap-3">
       <div
-        className={`flex-1 bg-white border rounded-2xl p-6 shadow-sm ${
-          isPayment ? 'border-emerald-200' : 'border-slate-200'
+        className={`flex flex-1 flex-col bg-white border-2 rounded-xl p-5 sm:p-6 ${
+          isPayment ? 'border-emerald-700' : 'border-slate-900'
         }`}
       >
-        <div className="flex justify-between items-start mb-4 gap-3">
-          <h3 className="min-w-0 flex-1 break-words text-xl font-bold text-slate-800">
+        <div className="flex flex-col items-start mb-3 gap-3">
+          <h3 className="order-2 max-w-full break-words text-2xl font-bold leading-tight text-slate-900">
             {form.title}
           </h3>
 
           <div
-            className={`text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider whitespace-nowrap ${
+            className={`text-sm font-bold px-3 py-1 rounded-full whitespace-nowrap ${
               alreadyAnswered
-                ? 'bg-sky-50 text-sky-800'
+                ? 'bg-sky-100 text-sky-800'
                 : isOpen
-                  ? 'bg-green-50 text-green-800'
+                  ? 'bg-green-100 text-green-800'
                   : 'bg-slate-100 text-slate-700'
             }`}
           >
@@ -93,7 +88,7 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
             <p
               ref={descriptionRef}
               id={`form-description-${form.id}`}
-              className={`text-slate-600 whitespace-pre-line ${expanded ? '' : 'line-clamp-4'}`}
+              className={`text-slate-700 whitespace-pre-line ${expanded ? '' : 'line-clamp-4'}`}
             >
               {description}
             </p>
@@ -112,7 +107,7 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
         )}
 
         {form.form_type === 'payment' && (
-          <div className="mb-4 flex items-start gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2.5">
+          <div className="mb-4 flex items-start gap-2 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2.5">
             <Receipt className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
             <span className="text-sm font-semibold text-emerald-800">
               Formulario de pago: se adjunta un único justificante por formulario
@@ -121,7 +116,7 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
         )}
 
         {form.form_type === 'payment' && !!form.payment_previous_activities?.length && (
-          <div className="mb-4 flex items-start gap-2 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2.5">
+          <div className="mb-4 flex items-start gap-2 bg-sky-50 border border-sky-200 rounded-lg px-3 py-2.5">
             <Receipt className="w-4 h-4 text-sky-700 flex-shrink-0 mt-0.5" />
             <span className="text-sm font-semibold text-sky-800">
               Segundo plazo: se paga solo la diferencia con lo ya pagado en el plazo anterior
@@ -130,7 +125,7 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
         )}
 
         {form.dni_verification_enabled && (
-          <div className="mb-4 flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
+          <div className="mb-4 flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5">
             <IdCard className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
             <span className="text-sm font-semibold text-amber-800">
               Requiere verificar el DNI con el móvil
@@ -138,11 +133,11 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
           </div>
         )}
 
-        <div className="space-y-3 mb-6">
+        <div className="space-y-2 mb-6">
           {form.open_date && (
             <div
               className={`flex items-center gap-2 text-sm ${
-                isOpen ? 'text-slate-500' : 'font-semibold text-sky-800'
+                isOpen ? 'text-slate-600' : 'font-semibold text-sky-800'
               }`}
             >
               <Calendar className="w-4 h-4" />
@@ -155,7 +150,7 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
           {form.close_date && (
             <div
               className={`flex items-center gap-2 text-sm ${
-                closesSoon ? 'font-semibold text-amber-800' : 'text-slate-500'
+                closesSoon ? 'font-semibold text-amber-800' : 'text-slate-600'
               }`}
             >
               <Calendar className="w-4 h-4" />
@@ -166,15 +161,16 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
           )}
         </div>
 
-        <div className="space-y-3">
+        {/* Los botones se alinean abajo entre tarjetas vecinas. */}
+        <div className="mt-auto space-y-3">
           {isOpen ? (
             <button
               type="button"
               onClick={handleClick}
-              className={`w-full py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors ${
+              className={`w-full py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition-colors ${
                 alreadyAnswered
                   ? 'bg-white text-indigo-700 border-2 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50'
-                  : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-100'
+                  : 'bg-indigo-600 text-white hover:bg-indigo-700'
               }`}
             >
               {alreadyAnswered ? 'Volver a rellenarlo' : 'Rellenar el formulario'}
@@ -196,7 +192,7 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
                 <button
                   type="button"
                   onClick={handleCircularClick}
-                  className="w-full bg-slate-100 text-slate-700 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition-colors"
+                  className="w-full bg-slate-100 text-slate-700 py-3 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition-colors"
                 >
                   Ver la circular
                   <FileText className="w-4 h-4" />
@@ -207,7 +203,7 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
                 <button
                   type="button"
                   onClick={handleAuthorizationClick}
-                  className="w-full bg-slate-100 text-slate-700 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition-colors"
+                  className="w-full bg-slate-100 text-slate-700 py-3 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition-colors"
                 >
                   Ver la autorización
                   <ShieldCheck className="w-4 h-4" />
@@ -219,7 +215,7 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
       </div>
 
       {alreadyAnswered && (
-        <p className="flex items-start gap-2 px-1 text-sm text-slate-600">
+        <p className="flex items-start gap-2 px-1 text-sm text-slate-700">
           <CircleCheck className="w-4 h-4 text-sky-700 flex-shrink-0 mt-0.5" />
           <span>
             Parece que ya has respondido este formulario. Si quieres cambiar algo, o crees que no
@@ -228,6 +224,6 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
           </span>
         </p>
       )}
-    </motion.div>
+    </div>
   );
 }

@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
 import {
   AlertCircle,
   ArrowDown,
@@ -19,6 +18,7 @@ import { useSearchParams } from 'react-router-dom';
 import { BANK_DETAILS, useCopyBankDetail } from '../lib/bankDetails';
 import { supabase } from '../lib/supabaseClient';
 import { isFormCurrentlyOpen } from '../types';
+import PageHeader from '../layout/PageHeader';
 import {
   MAX_PARTICIPANTS_PER_ACTIVITY,
   PAYMENT_ACTIVITIES,
@@ -196,12 +196,12 @@ function ActivityRow({
     <li className="px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-slate-800 break-words">{activity.label}</p>
-        <p className="text-sm text-slate-500">{euros.format(activity.price)} por participante</p>
-        {note && <p className="text-sm text-slate-500">{note}</p>}
+        <p className="importe text-sm text-slate-600">{euros.format(activity.price)} por participante</p>
+        {note && <p className="text-sm text-slate-600">{note}</p>}
         {discounted && (
-          <p className="text-sm font-semibold text-emerald-700">
+          <p className="importe text-sm font-semibold text-emerald-700">
             Con descuento ({discountPercent} %):{' '}
-            <span className="line-through font-normal text-slate-400">
+            <span className="line-through font-normal text-slate-600">
               {euros.format(activity.price)}
             </span>{' '}
             → {euros.format(activityAmount.discountedPrice)} por participante
@@ -210,18 +210,18 @@ function ActivityRow({
       </div>
 
       <div className="flex items-center justify-between sm:justify-end gap-4">
-        <div className="flex items-center gap-1 bg-slate-100 rounded-xl p-1">
+        <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1">
           <button
             type="button"
             onClick={() => onChange(count - 1)}
             disabled={count === 0}
-            className="w-9 h-9 rounded-lg bg-white text-slate-700 shadow-sm flex items-center justify-center hover:bg-slate-50 disabled:opacity-40 disabled:shadow-none"
+            className="w-11 h-11 rounded-md bg-indigo-600 text-white flex items-center justify-center transition-colors hover:bg-indigo-700 disabled:bg-white disabled:text-slate-500"
             aria-label={`Quitar un participante de ${activity.label}`}
           >
             <Minus className="w-4 h-4" />
           </button>
           <span
-            className="w-10 text-center text-lg font-bold text-slate-900 tabular-nums"
+            className="w-10 text-center text-lg font-bold text-slate-900 importe"
             aria-live="polite"
             aria-label={`Participantes en ${activity.label}`}
           >
@@ -231,7 +231,7 @@ function ActivityRow({
             type="button"
             onClick={() => onChange(count + 1)}
             disabled={count >= MAX_PARTICIPANTS_PER_ACTIVITY}
-            className="w-9 h-9 rounded-lg bg-white text-slate-700 shadow-sm flex items-center justify-center hover:bg-slate-50 disabled:opacity-40 disabled:shadow-none"
+            className="w-11 h-11 rounded-md bg-indigo-600 text-white flex items-center justify-center transition-colors hover:bg-indigo-700 disabled:bg-white disabled:text-slate-500"
             aria-label={`Añadir un participante a ${activity.label}`}
           >
             <Plus className="w-4 h-4" />
@@ -242,12 +242,12 @@ function ActivityRow({
           {activityAmount ? (
             <>
               {discounted && (
-                <p className="text-xs text-slate-400 line-through tabular-nums">
+                <p className="text-xs text-slate-600 line-through importe">
                   {euros.format(activityAmount.gross)}
                 </p>
               )}
               <p
-                className={`font-bold tabular-nums ${count > 0 ? 'text-slate-900' : 'text-slate-300'}`}
+                className={`font-bold importe ${count > 0 ? 'text-slate-900' : 'text-slate-500'}`}
               >
                 {euros.format(activityAmount.total)}
               </p>
@@ -382,42 +382,33 @@ export default function PaymentCalculatorPage() {
   const titleOf = (formId: string | null) => forms.find((form) => form.id === formId)?.title;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
-      <div className="text-center mb-10">
-        <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-5">
-          <Calculator className="w-7 h-7" />
-        </div>
-        <motion.h1
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-4xl font-extrabold text-slate-900 tracking-tight mb-4"
-        >
-          Calculadora de pagos
-        </motion.h1>
-        <p className="text-slate-600 max-w-xl mx-auto">
+    <div>
+      <PageHeader title="Calculadora de pagos" icon={Calculator} tone="payment">
+        <p>
           Indica cuántos de tus hijos participan en cada actividad que requiera un pago (acampadas, campamento, camino, etc.) y te diremos cuánto tienes que
           pagar, con los descuentos por hermanos ya aplicados.
         </p>
-        <p className="text-slate-600 max-w-xl mx-auto">
+        <p>
           Participar en las catequesis durante el año no tiene coste alguno, pero las otras actividades al requerir la contratación de autobuses, comida, alojamiento,
           etc. Tienen un coste de participación asociado.
         </p>
-      </div>
+      </PageHeader>
 
+      <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-12">
       {loading ? (
-        <div className="text-center py-16 bg-white rounded-3xl border border-slate-200">
+        <div className="text-center py-14 bg-white rounded-xl border-2 border-slate-900">
           <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-slate-500 font-medium">Cargando precios...</p>
         </div>
       ) : error ? (
-        <div className="flex items-start gap-2 text-red-700 bg-red-50 border border-red-200 p-4 rounded-2xl">
+        <div className="flex items-start gap-2 text-red-700 bg-red-50 border border-red-200 p-4 rounded-xl">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           <span className="font-medium">{error}</span>
         </div>
       ) : forms.length === 0 ? (
-        <div className="text-center py-16 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
-          <AlertCircle className="w-8 h-8 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500 font-medium">
+        <div className="flex items-start gap-4 p-6 bg-luz-suave rounded-xl">
+          <AlertCircle className="w-7 h-7 flex-shrink-0 text-slate-900" />
+          <p className="text-lg font-medium text-slate-900">
             Ahora mismo no hay ningún pago abierto ni próximo con precios publicados.
           </p>
         </div>
@@ -452,30 +443,28 @@ export default function PaymentCalculatorPage() {
             return (
               <Fragment key={form.id}>
                 {linked && (
-                  <div className="flex items-center justify-center gap-2 -my-4 text-sky-700 text-sm font-semibold">
+                  <div className="flex items-center justify-center gap-2 -mt-4 mb-4 text-sky-700 text-sm font-semibold">
                     <ArrowDown className="w-4 h-4" />
                     Segundo plazo
                   </div>
                 )}
 
-                <motion.section
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={`bg-white border rounded-3xl shadow-sm overflow-hidden ${installment ? 'border-sky-200' : 'border-slate-200'}`}
+                <section
+                  className={`bg-white border-2 rounded-xl overflow-hidden ${installment ? 'border-sky-700' : 'border-emerald-700'}`}
                 >
                   <div className="px-5 sm:px-6 pt-5 sm:pt-6 pb-4 border-b border-slate-100">
                     <div className="flex items-start gap-3">
                       <Receipt className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-1" />
                       <div className="min-w-0">
-                        <h2 className="text-xl font-bold text-slate-900 break-words">{form.title}</h2>
+                        <h2 className="text-2xl font-bold leading-tight text-slate-900 break-words">{form.title}</h2>
                         <div className="flex flex-wrap gap-2">
                           {installment && (
-                            <p className="inline-flex items-center mt-2 text-xs font-semibold text-sky-800 bg-sky-50 border border-sky-200 rounded-full px-2.5 py-1">
+                            <p className="inline-flex items-center mt-2 text-sm font-semibold text-sky-800 bg-sky-50 border border-sky-200 rounded-full px-2.5 py-1">
                               Segundo plazo{previousTitle ? ` de «${previousTitle}»` : ''}
                             </p>
                           )}
                           {form.upcomingOpenDate && (
-                            <p className="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-1">
+                            <p className="inline-flex items-center gap-1.5 mt-2 text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-1">
                               <Clock className="w-3.5 h-3.5" />
                               Próximamente: el pago abre el{' '}
                               {format(parseISO(form.upcomingOpenDate), 'PPP p', { locale: es })}
@@ -483,7 +472,7 @@ export default function PaymentCalculatorPage() {
                           )}
                         </div>
                         {summary && (
-                          <p className="text-sm text-slate-500 mt-1">
+                          <p className="text-sm text-slate-600 mt-1">
                             Descuento por hermanos en este pago: {summary}
                           </p>
                         )}
@@ -502,7 +491,7 @@ export default function PaymentCalculatorPage() {
 
                   {paidHere.length > 0 && (
                     <>
-                      <p className="px-5 sm:px-6 pt-4 text-xs font-bold uppercase tracking-wide text-sky-700">
+                      <p className="px-5 sm:px-6 pt-4 text-sm font-bold text-sky-700">
                         Hijos que ya pagaste en el plazo anterior
                       </p>
                       <ul className="divide-y divide-slate-100 border-b border-slate-100">
@@ -515,14 +504,14 @@ export default function PaymentCalculatorPage() {
                           />
                         ))}
                       </ul>
-                      <p className="px-5 sm:px-6 pt-4 text-xs font-bold uppercase tracking-wide text-emerald-700">
+                      <p className="px-5 sm:px-6 pt-4 text-sm font-bold text-emerald-700">
                         {form.upcomingOpenDate ? 'Hijos en este plazo' : 'Hijos admitidos en este plazo'}
                       </p>
                     </>
                   )}
 
                   {paidElsewhere.length > 0 && (
-                    <p className="px-5 sm:px-6 pt-4 text-sm text-slate-500">
+                    <p className="px-5 sm:px-6 pt-4 text-sm text-slate-600">
                       Para el descuento se cuentan también tus hijos de{' '}
                       {joinLabels(paidElsewhere)} que has indicado arriba (
                       {paidElsewhere.reduce((sum, activity) => sum + (counts[activity.key] ?? 0), 0)}).
@@ -559,14 +548,14 @@ export default function PaymentCalculatorPage() {
                                 : ''}
                               )
                             </span>
-                            <span className="tabular-nums">
+                            <span className="importe">
                               {euros.format(installment.combined.total)}
                             </span>
                           </div>
                           {installment.previous.total > 0 && (
                             <div className="flex items-center justify-between gap-4 font-semibold text-sky-700">
                               <span>Ya pagado en el plazo anterior</span>
-                              <span className="tabular-nums">
+                              <span className="importe">
                                 −{euros.format(installment.previous.total)}
                               </span>
                             </div>
@@ -583,13 +572,13 @@ export default function PaymentCalculatorPage() {
                         <div className="space-y-1 mb-3 pb-3 border-b border-emerald-100 text-sm">
                           <div className="flex items-center justify-between gap-4 text-slate-600">
                             <span>Subtotal</span>
-                            <span className="tabular-nums">{euros.format(amount.gross)}</span>
+                            <span className="importe">{euros.format(amount.gross)}</span>
                           </div>
                           <div className="flex items-center justify-between gap-4 font-semibold text-emerald-700">
                             <span>
                               Descuento {siblingsLabel(amount.participants)} ({amount.discountPercent} %)
                             </span>
-                            <span className="tabular-nums">−{euros.format(amount.discount)}</span>
+                            <span className="importe">−{euros.format(amount.discount)}</span>
                           </div>
                         </div>
                       )
@@ -604,7 +593,7 @@ export default function PaymentCalculatorPage() {
                           : 'Total de este pago'}
                       </span>
                       <span
-                        className={`text-2xl font-extrabold tabular-nums ${installment ? 'text-sky-800' : 'text-emerald-800'}`}
+                        className={`text-2xl font-extrabold importe ${installment ? 'text-sky-800' : 'text-emerald-800'}`}
                       >
                         {euros.format(result.toPay)}
                       </span>
@@ -618,16 +607,16 @@ export default function PaymentCalculatorPage() {
                       </p>
                     )}
                   </div>
-                </motion.section>
+                </section>
               </Fragment>
             );
           })}
 
           {formsWithAmount > 1 && (
-            <div className="bg-slate-900 text-white rounded-3xl px-5 sm:px-6 py-5">
+            <div className="bg-slate-900 text-white rounded-xl px-5 sm:px-6 py-5">
               <div className="flex items-center justify-between gap-4">
                 <span className="font-bold">Total entre todos los pagos</span>
-                <span className="text-2xl font-extrabold tabular-nums">
+                <span className="text-2xl font-extrabold importe">
                   {euros.format(grandTotal)}
                 </span>
               </div>
@@ -637,7 +626,7 @@ export default function PaymentCalculatorPage() {
             </div>
           )}
 
-          <p className="text-sm text-slate-500 text-center">
+          <p className="text-slate-700">
             El descuento por hermanos se calcula con todos tus hijos que participan en las
             actividades de un mismo pago, aunque sean actividades distintas. Los hermanos en
             actividades de pagos distintos no se suman, salvo en los segundos plazos: ahí cuentan
@@ -647,12 +636,12 @@ export default function PaymentCalculatorPage() {
       )}
 
       {hasPayments && (
-        <section className="mt-8 bg-white border border-slate-200 rounded-3xl shadow-sm px-5 sm:px-6 py-5">
+        <section className="mt-8 bg-white border-2 border-emerald-700 rounded-xl px-5 sm:px-6 py-5">
           <div className="flex items-start gap-3 mb-4">
             <Landmark className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-1" />
             <div className="min-w-0">
-              <h2 className="text-xl font-bold text-slate-900">Datos para hacer el pago</h2>
-              <p className="text-sm text-slate-500 mt-1">
+              <h2 className="text-2xl font-bold leading-tight text-slate-900">Datos para hacer el pago</h2>
+              <p className="text-sm text-slate-600 mt-1">
                 Haz la transferencia a esta cuenta. Pulsa sobre cada dato para copiarlo.
               </p>
             </div>
@@ -667,14 +656,14 @@ export default function PaymentCalculatorPage() {
                   key={label}
                   type="button"
                   onClick={() => copyBankDetail(label, value)}
-                  className={`flex items-center gap-3 text-left px-4 py-3 rounded-2xl border transition-colors ${copied
+                  className={`flex items-center gap-3 text-left px-4 py-3 rounded-lg border transition-colors ${copied
                     ? 'bg-emerald-50 border-emerald-300'
                     : 'bg-slate-50 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
                     }`}
                   aria-label={`Copiar ${label}: ${display}`}
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <span className="block text-sm font-semibold text-slate-600">
                       {label}
                     </span>
                     <span
@@ -684,7 +673,7 @@ export default function PaymentCalculatorPage() {
                     </span>
                   </span>
                   <span
-                    className={`flex items-center gap-1 text-xs font-bold flex-shrink-0 ${copied ? 'text-emerald-700' : 'text-slate-500'}`}
+                    className={`flex items-center gap-1 text-sm font-bold flex-shrink-0 ${copied ? 'text-emerald-700' : 'text-slate-600'}`}
                   >
                     {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                     {copied ? 'Copiado' : 'Copiar'}
@@ -695,6 +684,7 @@ export default function PaymentCalculatorPage() {
           </div>
         </section>
       )}
+      </div>
     </div>
   );
 }
