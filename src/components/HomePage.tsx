@@ -567,7 +567,7 @@ export default function HomePage() {
       <div
         role="group"
         aria-label="¿En qué caso está tu hijo/a?"
-        className="mt-6 sm:mt-10 max-w-3xl mx-auto grid gap-3 sm:gap-4 sm:grid-cols-2"
+        className="mt-6 sm:mt-12 max-w-3xl mx-auto grid gap-3 sm:gap-5 sm:grid-cols-2"
       >
         {([
           {
@@ -579,6 +579,7 @@ export default function HomePage() {
               </>
             ),
             detail: 'Para Preconfirmación y Confirmación.',
+            action: 'Escribir el código',
             panelId: 'puerta-codigo',
           },
           {
@@ -586,9 +587,10 @@ export default function HomePage() {
             icon: UserPlus,
             title: 'Mi hijo/a es nuevo/a, es de Comunión o es de Postcomunión',
             detail: 'Por eso no tengo código.',
+            action: 'Ver los formularios públicos',
             panelId: 'puerta-publicos',
           },
-        ]).map(({ id, icon: DoorIcon, title, detail, panelId }) => {
+        ]).map(({ id, icon: DoorIcon, title, detail, action, panelId }) => {
           const selected = door === id;
 
           return (
@@ -598,32 +600,45 @@ export default function HomePage() {
               onClick={() => handleDoorClick(id)}
               aria-expanded={selected}
               aria-controls={panelId}
-              className={`flex w-full items-center gap-4 rounded-2xl border-2 p-4 sm:p-5 text-left transition-colors outline-none focus-visible:ring-4 focus-visible:ring-indigo-200 ${
+              className={`group flex w-full gap-4 rounded-3xl border-2 p-5 sm:flex-col sm:gap-5 sm:p-7 text-left transition-[background-color,border-color,box-shadow] duration-200 outline-none focus-visible:ring-4 focus-visible:ring-indigo-200 focus-visible:ring-offset-2 ${
                 selected
-                  ? 'border-indigo-600 bg-indigo-50'
-                  : 'border-slate-200 bg-white shadow-sm hover:border-indigo-300'
+                  ? 'border-indigo-600 bg-indigo-600 text-white shadow-lg shadow-indigo-200'
+                  : 'border-slate-200 bg-white text-slate-900 shadow-sm hover:border-indigo-300 hover:shadow-md'
               }`}
             >
+              {/* La puerta elegida se enciende en Índigo confianza: es la decisión
+                  que ordena el resto de la portada. */}
               <span
-                className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl transition-colors ${
-                  selected ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-600'
+                className={`flex h-12 w-12 sm:h-14 sm:w-14 flex-shrink-0 items-center justify-center rounded-2xl transition-colors ${
+                  selected ? 'bg-white text-indigo-700' : 'bg-indigo-600 text-white'
                 }`}
               >
-                <DoorIcon className="h-5 w-5" />
+                <DoorIcon className="h-6 w-6" />
               </span>
 
-              <span className="min-w-0 flex-1">
-                <span className="block text-base sm:text-lg font-bold leading-snug text-slate-900">
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="block text-xl sm:text-2xl font-extrabold leading-tight tracking-tight text-balance">
                   {title}
                 </span>
-                <span className="mt-1 block text-sm text-slate-600">{detail}</span>
-              </span>
+                <span
+                  className={`mt-2 block text-sm sm:text-base ${selected ? 'text-indigo-100' : 'text-slate-600'}`}
+                >
+                  {detail}
+                </span>
 
-              <ChevronDown
-                className={`h-5 w-5 flex-shrink-0 transition-transform ${
-                  selected ? 'rotate-180 text-indigo-600' : 'text-slate-400'
-                }`}
-              />
+                <span
+                  className={`mt-4 sm:mt-auto sm:pt-6 flex items-center justify-between gap-3 text-sm sm:text-base font-bold ${
+                    selected ? 'text-white' : 'text-indigo-700'
+                  }`}
+                >
+                  {action}
+                  <ChevronDown
+                    className={`h-5 w-5 flex-shrink-0 transition-transform duration-200 ${
+                      selected ? 'rotate-180' : 'group-hover:translate-y-0.5'
+                    }`}
+                  />
+                </span>
+              </span>
             </button>
           );
         })}

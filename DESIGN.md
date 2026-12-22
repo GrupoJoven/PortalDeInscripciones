@@ -286,6 +286,8 @@ Son grandes, en negrita y dicen lo que hacen, con mayúscula solo al principio (
 - **Checkbox:** de 20px, esquinas de 4px, borde Pizarra borde fuerte y marca índigo.
 
 ### Cards
+**Puertas de la portada:** las dos opciones con las que empieza la portada («Tengo el código SANP- de mi hijo/a» y «Mi hijo/a es nuevo/a, es de Comunión o es de Postcomunión»). Son el momento más fuerte de la página: paneles de esquinas de 24px y borde de 2px, con el icono en una baldosa Índigo confianza de 48–56px, el título en Headline (20–24px, extrabold) y abajo la acción en negrita con un chevrón («Escribir el código», «Ver los formularios públicos»). En reposo son blancas con borde Pizarra borde; la puerta elegida se enciende entera en Índigo confianza con texto blanco y la baldosa se invierte a blanca. En el móvil el icono va a la izquierda para que las dos quepan en la primera pantalla; desde 640px van en columna, una al lado de la otra y con la misma altura.
+
 **Tarjeta de formulario:** blanca, con borde Pizarra borde, esquinas de 16px, 24px de padding y sombra de reposo. Lleva el título (Title), la insignia de estado, la descripción recortada a cuatro líneas con «Leer más», los avisos tintados según el tipo (pago, segundo plazo, DNI) en 14px, las fechas con icono de calendario en Pizarra suave y los botones. Si el formulario ya está respondido, la tarjeta mantiene su contraste completo y lleva una nota de texto debajo que lo explica.
 
 ### Chips
