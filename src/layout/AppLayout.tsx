@@ -1,5 +1,4 @@
 import type { User } from '@supabase/supabase-js';
-import { ShieldCheck } from 'lucide-react';
 import NavigationBar from './NavigationBar';
 
 interface Props {
@@ -15,16 +14,21 @@ export default function AppLayout({ user, onLogout, children }: Props) {
 
       <main>{children}</main>
 
-      <footer className="py-12 px-6 border-t border-slate-200 mt-20">
+      <footer className="pt-12 pb-24 px-6 border-t border-slate-200 mt-20">
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-2 opacity-50">
-            <ShieldCheck className="w-5 h-5" />
-            <span className="font-bold text-sm">
-              Portal de Control de Acceso
+          <p className="font-semibold text-sm text-slate-600 text-center md:text-left">
+            Grupo Joven · Parroquia San Pascual Baylón
+          </p>
+          <p className="text-sm text-slate-600 text-center md:text-right">
+            <span>
+              ¿Necesitas ayuda? Escríbenos a{' '}
+              <a
+                href="mailto:grupojoven@sanpas.es"
+                className="font-semibold text-indigo-700 underline underline-offset-4 hover:text-indigo-800"
+              >
+                grupojoven@sanpas.es
+              </a>
             </span>
-          </div>
-          <p className="text-slate-400 text-sm">
-            © {new Date().getFullYear()} — Gestión de Inscripciones Segura
           </p>
         </div>
       </footer>

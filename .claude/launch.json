@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev-offline",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set VITE_SUPABASE_URL=http://127.0.0.1:9&& set VITE_SUPABASE_ANON_KEY=placeholder&& npx vite --port 3000 --strictPort"],
+      "port": 3000
+    }
+  ]
+}

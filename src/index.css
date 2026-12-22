@@ -1,1 +1,19 @@
 @import "tailwindcss";
+
+/* Superficies del navegador en la paleta del portal (DESIGN.md): foco
+   visible con teclado, selección de texto y casillas en Índigo confianza. */
+@layer base {
+  :root {
+    accent-color: var(--color-indigo-600);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-indigo-500);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-indigo-100);
+    color: var(--color-indigo-950);
+  }
+}

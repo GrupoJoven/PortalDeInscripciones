@@ -85,7 +85,7 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
         label: 'Sí, ya está en un grupo de Preconfirmación o Confirmación del Grupo Joven.',
         next: 'tiene_grupo',
       },
-      { label: 'No, es nuevo/a o pertenece a comunión/postcomunión.', next: 'nuevo' },
+      { label: 'No, es nuevo/a, es de Comunión o es de Postcomunión.', next: 'nuevo' },
     ],
   },
 
@@ -105,9 +105,9 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
   con_codigo: {
     message: ['Perfecto. Estos son los pasos:'],
     steps: [
-      'Escribe el código en el recuadro de la portada y pulsa «Verificar».',
+      'En la portada, pulsa «Tengo el código SANP- de mi hijo/a», escribe el código y pulsa «Verificar».',
       'La primera vez te llegará un correo de no-reply@sanpas.es al email de contacto que tenemos guardado. Pulsa «Verificar correo» y, en la página que se abre, «Continuar» (si no lo ves, mira en spam).',
-      'Se abrirá el portal con «Tus formularios». Pulsa «Acceder al Formulario» en la actividad.',
+      'Se abrirá el portal con «Tus formularios». Pulsa «Rellenar el formulario» en la actividad.',
       RECEIPT_EMAIL_STEP,
       'Lee el aviso del formulario y rellena solo lo que falta. No cambies ningún dato de los que vienen rellenados, ni siquiera el email: si cambias alguno, la inscripción se borra.',
       SEND_AND_CHECK_STEP,
@@ -135,8 +135,8 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
   nuevo: {
     message: ['Entonces tienes que usar los «Formularios públicos». Estos son los pasos:'],
     steps: [
-      'Baja hasta «Formularios públicos» (no escribas nada en el recuadro del código), busca la actividad y pulsa «Acceder al Formulario».',
-      'Te preguntaremos si ya está en un grupo: responde «No, es nuevo/a o pertenece a comunión/postcomunión».',
+      'En la portada, pulsa «Mi hijo/a es nuevo/a, es de Comunión o es de Postcomunión», busca la actividad en «Formularios públicos» y pulsa «Rellenar el formulario».',
+      'Te preguntaremos si ya está en un grupo: responde «No, es nuevo/a, es de Comunión o es de Postcomunión».',
       'Si pone «Requiere verificar el DNI con el móvil», ten a mano el DNI del participante (si es menor de 14 años y no tiene DNI, el de su padre, madre o tutor). Escanea el código QR con el móvil, o pulsa «Abre la verificación en este mismo dispositivo» si ya estás en el móvil, y fotografía el DNI por delante y por detrás.',
       'Escribe el correo que quieres usar como email de contacto: es el que usaremos para comunicarnos contigo y aparecerá ya puesto en el formulario.',
       'Si es la primera vez, te llegará un correo de no-reply@sanpas.es. Pulsa «Verificar correo» y después vuelve a la pestaña del portal y pulsa «Continuar».',
@@ -165,7 +165,7 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
         label: 'Sí, ya está en un grupo de Preconfirmación o Confirmación del Grupo Joven.',
         next: 'dudas_con_codigo',
       },
-      { label: 'No, es nuevo/a o pertenece a comunión/postcomunión.', next: 'dudas_inscripcion' },
+      { label: 'No, es nuevo/a, es de Comunión o es de Postcomunión.', next: 'dudas_inscripcion' },
       { label: 'Es para la Expojove', next: 'dudas_expojove' },
     ],
   },
@@ -177,7 +177,7 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
     ],
     notes: [TUTORIAL_HELP_NOTE],
     options: [
-      { label: 'Es nuevo/a o pertenece a comunión/postcomunión', next: 'dudas_inscripcion' },
+      { label: 'Es nuevo/a, es de Comunión o es de Postcomunión', next: 'dudas_inscripcion' },
       { label: 'Es para la Expojove', next: 'dudas_expojove' },
     ],
     actions: [
@@ -333,7 +333,7 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
       'Para repetirla:',
     ],
     steps: [
-      'Escribe el código de tu hijo/a en el recuadro de la portada (si no lo sabes, te lo enviamos).',
+      'En la portada, pulsa «Tengo el código SANP- de mi hijo/a» y escribe su código (si no lo sabes, te lo enviamos).',
       'Abre el formulario desde «Tus formularios»: el código ya irá puesto.',
     ],
     actions: [

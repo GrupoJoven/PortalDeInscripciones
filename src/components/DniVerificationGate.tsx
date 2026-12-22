@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import QRCode from 'qrcode';
 import {
   AlertCircle,
   CheckCircle2,
   Loader2,
   ShieldAlert,
+  ShieldCheck,
   Smartphone,
   X,
 } from 'lucide-react';
+
+import Modal from './ui/Modal';
 
 import type {
   DniExtractedData,
@@ -240,12 +242,12 @@ export default function DniVerificationGate({
   const caducado = status === 'expired';
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 18, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        className="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 relative my-8"
-      >
+    <Modal
+      onClose={onCancel}
+      labelledBy="dni-gate-title"
+      overlayClassName="overflow-y-auto"
+      panelClassName="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 relative my-8"
+    >
         <button
           type="button"
           onClick={onCancel}
@@ -263,7 +265,7 @@ export default function DniVerificationGate({
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-slate-900 leading-tight">
+                <h2 id="dni-gate-title" className="text-2xl font-bold text-slate-900 leading-tight">
                   Este formulario requiere verificar el DNI
                 </h2>
                 <p className="text-sm font-semibold text-slate-500 mt-1">{form.title}</p>
@@ -272,17 +274,19 @@ export default function DniVerificationGate({
 
             <div className="space-y-4 text-slate-600 mb-6">
               <p>
-                Para inscribirte en este formulario es necesario{' '}
-                <strong>verificar el DNI del participante</strong>, ya sea este menor o
-                mayor de edad.
+                Para este formulario hay que <strong>verificar el DNI de quien se inscribe</strong>,
+                sea menor o mayor de edad. Si hay más solicitudes que plazas, damos prioridad a
+                quienes viven en la <strong>zona pastoral de la parroquia</strong>, y el DNI nos
+                sirve para comprobarlo.
               </p>
 
-              <p>
-                Si es menor de 14 años y todavía no dispone de DNI, habrá que
-                verificar el DNI de alguno de los padres. En caso de haber más demanda
-                de la que podamos atender, necesitamos comprobar que pertenece a la{' '}
-                <strong>zona pastoral de la parroquia</strong>, ya que nos vemos
-                obligados a priorizar las inscripciones siguiendo este criterio.
+              <p className="flex items-start gap-2 text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                <ShieldCheck className="w-4 h-4 text-slate-600 flex-shrink-0 mt-0.5" />
+                <span>
+                  Las fotos del DNI no se guardan: se borran en cuanto confirmas los datos o, si no
+                  terminas, al día siguiente. Solo guardamos los datos leídos (DNI, nombre y
+                  domicilio) para rellenar el formulario.
+                </span>
               </p>
             </div>
 
@@ -299,7 +303,7 @@ export default function DniVerificationGate({
             </label>
 
             {minorWithoutDni && (
-              <div className="mb-6 text-sm text-blue-800 bg-blue-50 border border-blue-200 rounded-2xl p-3">
+              <div className="mb-6 text-sm text-sky-800 bg-sky-50 border border-sky-200 rounded-2xl p-3">
                 Verificaremos el DNI del padre, la madre o el tutor. El nombre del menor
                 tendrás que escribirlo tú en el formulario.
               </div>
@@ -328,14 +332,14 @@ export default function DniVerificationGate({
                 className="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
               >
                 {starting && <Loader2 className="w-4 h-4 animate-spin" />}
-                Aceptar y continuar
+                Empezar la verificación del DNI
               </button>
             </div>
           </>
         ) : (
           <>
             <div className="mb-5 pr-8">
-              <h2 className="text-2xl font-bold text-slate-900 leading-tight">
+              <h2 id="dni-gate-title" className="text-2xl font-bold text-slate-900 leading-tight">
                 Escanea el código con el móvil
               </h2>
               <p className="text-slate-600 text-sm mt-2">
@@ -360,13 +364,14 @@ export default function DniVerificationGate({
               </div>
 
               {remaining && !caducado && (
-                <p className="text-xs text-slate-400 mt-3">
+                <p className="text-xs text-slate-500 mt-3">
                   El código caduca en {remaining}
                 </p>
               )}
             </div>
 
             <div
+              role="status"
               className={`flex items-start gap-3 p-4 rounded-2xl border mb-5 ${
                 status === 'confirmed'
                   ? 'bg-green-50 border-green-200 text-green-800'
@@ -429,7 +434,6 @@ export default function DniVerificationGate({
             </div>
           </>
         )}
-      </motion.div>
-    </div>
+    </Modal>
   );
 }

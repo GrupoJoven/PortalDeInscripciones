@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { X, Mail, Lock, AlertCircle, ShieldCheck, UserRound, Globe, BookOpen, Calculator, CirclePlay, MessageCircleQuestion } from 'lucide-react';
+import { X, Mail, Lock, AlertCircle, ShieldCheck, UserRound, Globe, BookOpen, Calculator, CirclePlay, MessageCircleQuestion, KeyRound, UserPlus, ChevronDown, RefreshCw } from 'lucide-react';
 
 import { supabase } from '../lib/supabaseClient';
 import { isFormCurrentlyOpen } from '../types';
@@ -11,6 +11,7 @@ import PaymentFormGate from './PaymentFormGate';
 import PublicIdRecoveryModal from './PublicIdRecoveryModal';
 import PublicFormAudienceCheck from './PublicFormAudienceCheck';
 import InscriptionAssistant from './assistant/InscriptionAssistant';
+import Modal from './ui/Modal';
 import type { AssistantAction } from './assistant/assistantTree';
 import { tutorialPath } from '../lib/tutorials';
 
@@ -23,6 +24,13 @@ import type {
 
 const PORTAL_GUIDE_URL = 'https://sanpas.es/wp-content/uploads/2026/10/GUIA-INSCRIPCIONES.pdf';
 
+/**
+ * Las dos puertas de la portada: quien tiene el código SANP- de su hijo/a
+ * (Preconfirmación y Confirmación) y quien no lo tiene (nuevos, Comunión y
+ * Postcomunión), que va a los formularios públicos.
+ */
+type HomeDoor = 'code' | 'public';
+
 export default function HomePage() {
   const [publicId, setPublicId] = useState('');
   // Identificador con el que se han cargado "Tus formularios" (el del
@@ -33,8 +41,11 @@ export default function HomePage() {
   // Se activa cuando el identificador ha sido verificado, aunque no tenga formularios
   const [accessVerified, setAccessVerified] = useState(false);
   const [loadingPublic, setLoadingPublic] = useState(true);
+  const [publicFormsError, setPublicFormsError] = useState('');
   const [checkingAccess, setCheckingAccess] = useState(false);
   const [error, setError] = useState('');
+  // El código no existe: se ofrece recibirlo por correo.
+  const [codeNotFound, setCodeNotFound] = useState(false);
   const [infoMessage, setInfoMessage] = useState('');
   const [searchParams] = useSearchParams();
   const [selectedPublicForm, setSelectedPublicForm] = useState<PublicHomeForm | null>(null);
@@ -59,13 +70,66 @@ export default function HomePage() {
   const [showPublicIdRecovery, setShowPublicIdRecovery] = useState(false);
   const publicIdInputRef = useRef<HTMLInputElement>(null);
   const publicFormsSectionRef = useRef<HTMLDivElement>(null);
+  const codePanelRef = useRef<HTMLDivElement>(null);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const navigate = useNavigate();
 
-  const focusPublicIdInput = () => {
-    publicIdInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    publicIdInputRef.current?.focus({ preventScroll: true });
+  const [door, setDoor] = useState<HomeDoor | null>(null);
+  // Qué hacer cuando se haya pintado el panel de la puerta recién abierta
+  // (escribir el código o ir a los formularios públicos).
+  const pendingDoorActionRef = useRef<{ target: HomeDoor; mode: 'go' | 'reveal' } | null>(null);
+
+  /** Hace visible el panel recién abierto sin mover el foco. */
+  const revealDoorPanel = (target: HomeDoor) => {
+    const panel = target === 'code' ? codePanelRef.current : publicFormsSectionRef.current;
+    panel?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
+
+  const runDoorAction = (target: HomeDoor) => {
+    if (target === 'code') {
+      publicIdInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      publicIdInputRef.current?.focus({ preventScroll: true });
+      return;
+    }
+
+    publicFormsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  /** Abre una puerta y, una vez pintado su panel, lleva al usuario a él. */
+  const goToDoor = (target: HomeDoor) => {
+    if (door === target) {
+      runDoorAction(target);
+      return;
+    }
+
+    pendingDoorActionRef.current = { target, mode: 'go' };
+    setDoor(target);
+  };
+
+  useEffect(() => {
+    const pending = pendingDoorActionRef.current;
+    if (!pending || pending.target !== door) return;
+
+    pendingDoorActionRef.current = null;
+    if (pending.mode === 'go') {
+      runDoorAction(pending.target);
+    } else {
+      revealDoorPanel(pending.target);
+    }
+  }, [door]);
+
+  /** Pulsar una puerta: la abre (o la cierra si ya estaba abierta). */
+  const handleDoorClick = (target: HomeDoor) => {
+    if (door === target) {
+      setDoor(null);
+      return;
+    }
+
+    pendingDoorActionRef.current = { target, mode: 'reveal' };
+    setDoor(target);
+  };
+
+  const focusPublicIdInput = () => goToDoor('code');
 
   const handleAssistantAction = (action: AssistantAction) => {
     if (typeof action === 'object') {
@@ -81,7 +145,7 @@ export default function HomePage() {
         setShowPublicIdRecovery(true);
         break;
       case 'public_forms':
-        publicFormsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        goToDoor('public');
         break;
       case 'calculator':
         navigate('/calculadora-pagos');
@@ -180,7 +244,7 @@ export default function HomePage() {
     const cleanEmail = publicFormEmail.trim().toLowerCase();
 
     if (!cleanEmail) {
-      setPublicFormEmailError('Debes introducir un correo electrónico.');
+      setPublicFormEmailError('Escribe tu correo electrónico para continuar.');
       setPublicFormEmailInfo('');
       return;
     }
@@ -210,7 +274,7 @@ export default function HomePage() {
 
       if (!response.ok || !result.ok) {
         setPublicFormEmailError(
-          result.message ?? 'No se pudo procesar el acceso al formulario.'
+          result.message ?? 'No hemos podido abrir el formulario. Vuelve a intentarlo en un momento. Si sigue sin funcionar, escríbenos a grupojoven@sanpas.es.'
         );
         setSubmittingPublicFormEmail(false);
         return;
@@ -230,11 +294,11 @@ export default function HomePage() {
         return;
       }
 
-      setPublicFormEmailError('No se pudo procesar el acceso al formulario.');
+      setPublicFormEmailError('No hemos podido abrir el formulario. Vuelve a intentarlo en un momento. Si sigue sin funcionar, escríbenos a grupojoven@sanpas.es.');
       setSubmittingPublicFormEmail(false);
     } catch (error) {
       console.error(error);
-      setPublicFormEmailError('Ha ocurrido un error al procesar el acceso.');
+      setPublicFormEmailError('No hemos podido abrir el formulario. Revisa tu conexión a internet y vuelve a intentarlo. Si sigue sin funcionar, escríbenos a grupojoven@sanpas.es.');
       setSubmittingPublicFormEmail(false);
     }
   };
@@ -251,6 +315,7 @@ export default function HomePage() {
 
   const loadPublicForms = async () => {
     setLoadingPublic(true);
+    setPublicFormsError('');
 
     const { data, error } = await supabase
       .from('registration_forms')
@@ -261,7 +326,7 @@ export default function HomePage() {
 
     if (error) {
       console.error(error);
-      setError('Error al cargar los formularios públicos.');
+      setPublicFormsError('Error al cargar los formularios públicos.');
       setLoadingPublic(false);
       return;
     }
@@ -300,6 +365,7 @@ export default function HomePage() {
     if (!paramPublicId) return;
 
     setPublicId(paramPublicId);
+    setDoor('code');
 
     if (autoCheck) {
       checkAccessByPublicId(paramPublicId);
@@ -315,12 +381,14 @@ export default function HomePage() {
       setRestrictedForms([]);
       setAccessVerified(false);
       setError('');
+      setCodeNotFound(false);
       setInfoMessage('');
       return;
     }
 
     setCheckingAccess(true);
     setError('');
+    setCodeNotFound(false);
     setInfoMessage('');
 
     try {
@@ -340,7 +408,7 @@ export default function HomePage() {
 
       if (!response.ok || !result.ok) {
         console.error(result);
-        setError('No se pudo verificar el identificador en este momento.');
+        setError('No hemos podido comprobar el código ahora mismo. Espera un momento y pulsa «Verificar» otra vez. Si sigue sin funcionar, escríbenos a grupojoven@sanpas.es.');
         setRestrictedForms([]);
         setAccessVerified(false);
         setCheckingAccess(false);
@@ -361,7 +429,8 @@ export default function HomePage() {
       if (result.status === 'not_found') {
         setRestrictedForms([]);
         setAccessVerified(false);
-        setError('No se ha encontrado ningún acceso asociado a ese identificador.');
+        setError(`No encontramos el código ${cleanPublicId}. Revisa que esté bien escrito: tiene la forma SANP-XXXX-XXX.`);
+        setCodeNotFound(true);
         setCheckingAccess(false);
         return;
       }
@@ -376,7 +445,7 @@ export default function HomePage() {
       setCheckingAccess(false);
     } catch (err) {
       console.error(err);
-      setError('Error al verificar el acceso.');
+      setError('No hemos podido comprobar el código. Revisa tu conexión a internet y pulsa «Verificar» otra vez. Si sigue sin funcionar, escríbenos a grupojoven@sanpas.es.');
       setRestrictedForms([]);
       setAccessVerified(false);
       setCheckingAccess(false);
@@ -396,13 +465,37 @@ export default function HomePage() {
   const myForms = splitByAvailability(restrictedForms);
   const openForms = splitByAvailability(publicForms);
 
+  // Si se edita el código después de verificarlo, la lista que se ve sería la
+  // de otro hijo/a: se oculta hasta que se vuelva a pulsar «Verificar».
+  const codeChangedSinceCheck =
+    accessVerified && publicId.trim().toUpperCase() !== verifiedPublicId;
+  const showMyForms = accessVerified && !codeChangedSinceCheck;
+  const myFormsCount = myForms.available.length + myForms.upcoming.length;
+
+  // Texto que anuncia el lector de pantalla mientras se comprueba el código.
+  const codeCheckStatus = checkingAccess
+    ? 'Comprobando el código…'
+    : showMyForms
+      ? myFormsCount === 1
+        ? `Código ${verifiedPublicId} verificado: tiene 1 formulario.`
+        : `Código ${verifiedPublicId} verificado: tiene ${myFormsCount} formularios.`
+      : '';
+
   return (
-    <div className="max-w-5xl mx-auto px-6 py-12">
-      <div className="text-center mb-16">
+    <div className="max-w-5xl mx-auto px-6 pt-8 pb-12 sm:pt-12">
+      <header className="text-center">
+        <motion.img
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          src="https://pqycvrpdyebshkfaxzmi.supabase.co/storage/v1/object/public/public_media/logo-limpio-normal-1-removebg-preview.png"
+          alt="Logo Grupo Joven"
+          className="mx-auto h-16 sm:h-24 w-auto object-contain"
+        />
+
         <motion.h1
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-5xl font-extrabold text-slate-900 mb-6 tracking-tight"
+          className="mt-4 text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight text-balance"
         >
           Portal de Inscripciones del Grupo Joven
         </motion.h1>
@@ -410,164 +503,316 @@ export default function HomePage() {
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed"
+          transition={{ delay: 0.15 }}
+          className="mt-3 sm:mt-4 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed"
         >
-          Accede a los formularios públicos o introduce tu identificador para ver los formularios disponibles para ti.
+          Para empezar, dinos en qué caso está tu hijo/a.
         </motion.p>
+      </header>
 
-        <motion.a
-          initial={{ opacity: 0, y: 10 }}
+      <div
+        role="group"
+        aria-label="¿En qué caso está tu hijo/a?"
+        className="mt-6 sm:mt-10 max-w-3xl mx-auto grid gap-3 sm:gap-4 sm:grid-cols-2"
+      >
+        {([
+          {
+            id: 'code' as const,
+            icon: KeyRound,
+            title: (
+              <>
+                Tengo el <span className="whitespace-nowrap">código SANP-</span> de mi hijo/a
+              </>
+            ),
+            detail: 'Para Preconfirmación y Confirmación.',
+            panelId: 'puerta-codigo',
+          },
+          {
+            id: 'public' as const,
+            icon: UserPlus,
+            title: 'Mi hijo/a es nuevo/a, es de Comunión o es de Postcomunión',
+            detail: 'Por eso no tengo código.',
+            panelId: 'puerta-publicos',
+          },
+        ]).map(({ id, icon: DoorIcon, title, detail, panelId }) => {
+          const selected = door === id;
+
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => handleDoorClick(id)}
+              aria-expanded={selected}
+              aria-controls={panelId}
+              className={`flex w-full items-center gap-4 rounded-2xl border-2 p-4 sm:p-5 text-left transition-colors outline-none focus-visible:ring-4 focus-visible:ring-indigo-200 ${
+                selected
+                  ? 'border-indigo-600 bg-indigo-50'
+                  : 'border-slate-200 bg-white shadow-sm hover:border-indigo-300'
+              }`}
+            >
+              <span
+                className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl transition-colors ${
+                  selected ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-600'
+                }`}
+              >
+                <DoorIcon className="h-5 w-5" />
+              </span>
+
+              <span className="min-w-0 flex-1">
+                <span className="block text-base sm:text-lg font-bold leading-snug text-slate-900">
+                  {title}
+                </span>
+                <span className="mt-1 block text-sm text-slate-600">{detail}</span>
+              </span>
+
+              <ChevronDown
+                className={`h-5 w-5 flex-shrink-0 transition-transform ${
+                  selected ? 'rotate-180 text-indigo-600' : 'text-slate-400'
+                }`}
+              />
+            </button>
+          );
+        })}
+      </div>
+
+
+      {door === 'code' && (
+        <motion.div
+          key="puerta-codigo"
+          id="puerta-codigo"
+          ref={codePanelRef}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-8 sm:mt-10 scroll-mt-28"
+        >
+          <div className="max-w-md mx-auto">
+            <form onSubmit={handleCheckAccess}>
+              <label htmlFor="public-id" className="block text-sm font-bold text-slate-700 mb-2">
+                Código de tu hijo/a
+              </label>
+
+              <div className="relative group">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                </div>
+
+                <input
+                  id="public-id"
+                  ref={publicIdInputRef}
+                  type="text"
+                  value={publicId}
+                  onChange={(e) => setPublicId(e.target.value.toUpperCase())}
+                  placeholder="SANP-XXXX-XXX"
+                  maxLength={20}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={
+                    error ? 'public-id-error' : codeChangedSinceCheck ? 'public-id-changed' : undefined
+                  }
+                  className="block w-full pl-12 pr-28 py-4 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all text-lg shadow-sm placeholder:text-slate-500"
+                />
+
+                <button
+                  type="submit"
+                  disabled={checkingAccess}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 min-h-10 px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold text-sm hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                >
+                  {checkingAccess ? 'Verificando...' : 'Verificar'}
+                </button>
+              </div>
+            </form>
+
+            <div className="mt-2 text-center">
+              <button
+                type="button"
+                onClick={() => setShowPublicIdRecovery(true)}
+                className="min-h-11 text-sm font-semibold text-indigo-600 hover:text-indigo-700 underline-offset-4 hover:underline"
+              >
+                ¿No sabes el código de tu hijo/a?
+              </button>
+            </div>
+
+            {error && (
+              <motion.div
+                id="public-id-error"
+                role="alert"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-2 flex items-start gap-2 text-red-700 bg-red-50 p-3 rounded-xl border border-red-200"
+              >
+                <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                <div className="text-sm font-medium">
+                  <p>{error}</p>
+                  {codeNotFound && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPublicIdRecovery(true)}
+                      className="mt-2 min-h-11 font-semibold text-red-700 underline underline-offset-4 hover:text-red-800"
+                    >
+                      Recibir el código por correo
+                    </button>
+                  )}
+                </div>
+              </motion.div>
+            )}
+
+            {infoMessage && (
+              <motion.div
+                role="status"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-2 text-sky-800 bg-sky-50 p-3 rounded-xl border border-sky-200"
+              >
+                <span className="text-sm font-medium">{infoMessage}</span>
+              </motion.div>
+            )}
+
+            {codeChangedSinceCheck && !checkingAccess && (
+              <p
+                id="public-id-changed"
+                role="status"
+                className="mt-2 text-sm font-medium text-slate-700 bg-slate-100 p-3 rounded-xl"
+              >
+                Has cambiado el código. Pulsa «Verificar» para ver los formularios de este código.
+              </p>
+            )}
+
+            <p role="status" className="sr-only">
+              {codeCheckStatus}
+            </p>
+          </div>
+
+          {showMyForms && (
+            <div className="mt-12">
+              <FormsSection
+                title="Tus formularios"
+                description={`Formularios del código ${verifiedPublicId}. Se abrirán con sus datos ya rellenados.`}
+                notice={
+                  <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
+                    <AlertCircle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
+                    <p className="text-sm font-semibold text-amber-800">
+                      No cambies ninguno de los datos que vienen rellenados, ni siquiera el email:
+                      si cambias alguno, la inscripción se borra. Si algún dato está mal, avisa a
+                      su catequista o escribe a grupojoven@sanpas.es.
+                    </p>
+                  </div>
+                }
+                icon={UserRound}
+                availableForms={myForms.available}
+                upcomingForms={myForms.upcoming}
+                emptyMessage="No tienes formularios asignados en este momento."
+                onAccessClick={handleRestrictedFormAccessClick}
+              />
+            </div>
+          )}
+        </motion.div>
+      )}
+
+      {door === 'public' && (
+        <motion.div
+          key="puerta-publicos"
+          id="puerta-publicos"
+          ref={publicFormsSectionRef}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-10 sm:mt-12 scroll-mt-28"
+        >
+          {publicFormsError && !loadingPublic ? (
+            <section>
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                  <Globe className="w-5 h-5" />
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                  Formularios públicos
+                </h2>
+              </div>
+
+              <div role="alert" className="flex flex-col sm:flex-row sm:items-center gap-3 text-red-700 bg-red-50 p-4 rounded-2xl border border-red-200">
+                <div className="flex items-center gap-2 flex-1">
+                  <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                  <span className="text-sm font-medium">{publicFormsError}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={loadPublicForms}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-red-700 border border-red-200 hover:bg-red-100 transition-colors"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Reintentar
+                </button>
+              </div>
+            </section>
+          ) : (
+            <FormsSection
+              title="Formularios públicos"
+              description="Para niños/as nuevos, de Comunión o de Postcomunión. No necesitas código."
+              icon={Globe}
+              availableForms={openForms.available}
+              upcomingForms={openForms.upcoming}
+              emptyMessage="No hay formularios públicos disponibles en este momento."
+              loading={loadingPublic}
+              onAccessClick={handleFormAccessClick}
+            />
+          )}
+        </motion.div>
+      )}
+
+      <nav
+        aria-label="Ayuda"
+        className="mt-12 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm"
+      >
+        <button
+          type="button"
+          onClick={() => setAssistantOpen(true)}
+          className="inline-flex min-h-11 items-center gap-2 font-bold text-indigo-700 hover:text-indigo-800 underline-offset-4 hover:underline"
+        >
+          <MessageCircleQuestion className="w-4 h-4 flex-shrink-0" />
+          Te ayudamos paso a paso
+        </button>
+        <Link
+          to="/tutoriales"
+          className="inline-flex min-h-11 items-center gap-2 font-bold text-indigo-700 hover:text-indigo-800 underline-offset-4 hover:underline"
+        >
+          <CirclePlay className="w-4 h-4 flex-shrink-0" />
+          Vídeos tutoriales
+        </Link>
+        <a
           href={PORTAL_GUIDE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-8 inline-flex items-center justify-center gap-3 bg-indigo-600 text-white px-8 py-4 rounded-2xl text-lg font-extrabold tracking-wide text-center shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:-translate-y-0.5 transition-all"
+          className="inline-flex min-h-11 items-center gap-2 font-bold text-indigo-700 hover:text-indigo-800 underline-offset-4 hover:underline"
         >
-          <BookOpen className="w-6 h-6 flex-shrink-0" />
-          GUÍA DEL PORTAL DE INSCRIPCIONES
-        </motion.a>
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35 }}
-          className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
+          <BookOpen className="w-4 h-4 flex-shrink-0" />
+          Guía del portal (PDF)
+          <span className="sr-only">, se abre en otra pestaña</span>
+        </a>
+        <Link
+          to="/calculadora-pagos"
+          className="inline-flex min-h-11 items-center gap-2 font-bold text-emerald-700 hover:text-emerald-800 underline-offset-4 hover:underline"
         >
-          <button
-            type="button"
-            onClick={() => setAssistantOpen(true)}
-            className="inline-flex items-center justify-center gap-2 text-indigo-700 font-bold hover:text-indigo-800 underline-offset-4 hover:underline"
-          >
-            <MessageCircleQuestion className="w-5 h-5 flex-shrink-0" />
-            Te ayudamos paso a paso
-          </button>
-          <Link
-            to="/calculadora-pagos"
-            className="inline-flex items-center justify-center gap-2 text-emerald-700 font-bold hover:text-emerald-800 underline-offset-4 hover:underline"
-          >
-            <Calculator className="w-5 h-5 flex-shrink-0" />
-            Calculadora de pagos
-          </Link>
-          <Link
-            to="/tutoriales"
-            className="inline-flex items-center justify-center gap-2 text-indigo-700 font-bold hover:text-indigo-800 underline-offset-4 hover:underline"
-          >
-            <CirclePlay className="w-5 h-5 flex-shrink-0" />
-            Vídeos tutoriales
-          </Link>
-        </motion.div>
-      </div>
-
-      <div className="max-w-md mx-auto mb-16">
-        <div className="mb-8 flex items-center justify-center">
-          <img
-            src="https://pqycvrpdyebshkfaxzmi.supabase.co/storage/v1/object/public/public_media/logo-limpio-normal-1-removebg-preview.png"
-            alt="Logo Grupo Joven"
-            className="max-h-40 w-auto object-contain drop-shadow-sm"
-          />
-        </div>
-
-        <form onSubmit={handleCheckAccess} className="relative group">
-          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-            <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-          </div>
-
-          <input
-            ref={publicIdInputRef}
-            type="text"
-            value={publicId}
-            onChange={(e) => setPublicId(e.target.value.toUpperCase())}
-            placeholder="SANP-XXXX-XXX"
-            className="block w-full pl-12 pr-28 py-4 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all text-lg shadow-sm"
-          />
-
-          <button
-            type="submit"
-            disabled={checkingAccess}
-            className="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold text-sm hover:bg-indigo-700 transition-colors disabled:opacity-50"
-          >
-            {checkingAccess ? 'Verificando...' : 'Verificar'}
-          </button>
-        </form>
-
-        <div className="mt-3 text-center">
-          <button
-            type="button"
-            onClick={() => setShowPublicIdRecovery(true)}
-            className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 underline-offset-4 hover:underline"
-          >
-            ¿No sabes el código de tu hijo/a?
-          </button>
-        </div>
-
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-4 flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-xl border border-red-100"
-          >
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
-            <span className="text-sm font-medium">{error}</span>
-          </motion.div>
-        )}
-
-        {infoMessage && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-4 text-blue-700 bg-blue-50 p-3 rounded-xl border border-blue-100"
-          >
-            <span className="text-sm font-medium">{infoMessage}</span>
-          </motion.div>
-        )}
-      </div>
-
-      <div className="space-y-16">
-        {accessVerified && (
-          <FormsSection
-            title="Tus formularios"
-            description="Formularios asociados a tu identificador. Se abrirán con tus datos ya rellenados."
-            icon={UserRound}
-            availableForms={myForms.available}
-            upcomingForms={myForms.upcoming}
-            emptyMessage="No tienes formularios asignados en este momento."
-            onAccessClick={handleRestrictedFormAccessClick}
-          />
-        )}
-
-        <div ref={publicFormsSectionRef} className="scroll-mt-28">
-        <FormsSection
-          title="Formularios públicos"
-          description="Formularios abiertos a todo el mundo. No necesitas identificador para acceder."
-          icon={Globe}
-          availableForms={openForms.available}
-          upcomingForms={openForms.upcoming}
-          emptyMessage="No hay formularios públicos disponibles en este momento."
-          loading={loadingPublic}
-          onAccessClick={handleFormAccessClick}
-        />
-        </div>
-      </div>
+          <Calculator className="w-4 h-4 flex-shrink-0" />
+          Calculadora de pagos
+        </Link>
+      </nav>
 
       {selectedPublicForm && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 relative"
-          >
+        <Modal onClose={closePublicFormAccessModal} labelledBy="public-form-email-title">
             <button
               type="button"
               onClick={closePublicFormAccessModal}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
+              aria-label="Cerrar"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="mb-6 pr-8">
-              <h2 className="text-2xl font-bold text-slate-900 mb-2">
+              <h2 id="public-form-email-title" className="text-2xl font-bold text-slate-900 mb-2">
                 Verificación de acceso
               </h2>
               <p className="text-slate-600 text-sm">
@@ -597,31 +842,35 @@ export default function HomePage() {
 
             <form onSubmit={handleSubmitPublicFormEmail} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
+                <label htmlFor="public-form-email" className="block text-sm font-medium text-slate-700 mb-2">
                   Correo electrónico
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
+                    id="public-form-email"
                     type="email"
+                    autoComplete="email"
+                    aria-invalid={publicFormEmailError ? true : undefined}
+                    aria-describedby={publicFormEmailError ? 'public-form-email-error' : undefined}
                     value={publicFormEmail}
                     onChange={(e) => setPublicFormEmail(e.target.value)}
                     placeholder="correo@ejemplo.com"
                     className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    autoFocus
+                    data-autofocus
                   />
                 </div>
               </div>
 
               {publicFormEmailError && (
-                <div className="flex items-start gap-2 text-red-600 bg-red-50 p-3 rounded-xl border border-red-100">
+                <div id="public-form-email-error" role="alert" className="flex items-start gap-2 text-red-700 bg-red-50 p-3 rounded-xl border border-red-200">
                   <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
                   <span className="text-sm font-medium">{publicFormEmailError}</span>
                 </div>
               )}
 
               {publicFormEmailInfo && (
-                <div className="text-blue-700 bg-blue-50 p-3 rounded-xl border border-blue-100">
+                <div role="status" className="text-sky-800 bg-sky-50 p-3 rounded-xl border border-sky-200">
                   <span className="text-sm font-medium">{publicFormEmailInfo}</span>
                 </div>
               )}
@@ -634,8 +883,7 @@ export default function HomePage() {
                 {submittingPublicFormEmail ? 'Comprobando...' : 'Continuar'}
               </button>
             </form>
-          </motion.div>
-        </div>
+        </Modal>
       )}
 
       {paymentGate && (

@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { ExternalLink, Calendar, FileText, ShieldCheck, IdCard, CircleCheck, Receipt } from 'lucide-react';
+import { ArrowRight, Calendar, FileText, ShieldCheck, IdCard, CircleCheck, Receipt } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 
@@ -14,6 +15,23 @@ type FormCardProps = {
 export default function FormCard({ form, onAccessClick }: FormCardProps) {
   const isOpen = isFormCurrentlyOpen(form);
   const alreadyAnswered = isOpen && form.already_answered === true;
+  const description = form.description?.trim() ?? '';
+
+  // La descripción se recorta a cuatro líneas; si no cabe, «Leer más» la
+  // despliega (antes era un recuadro con su propio scroll dentro de la tarjeta).
+  const descriptionRef = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+
+  useEffect(() => {
+    const element = descriptionRef.current;
+    if (!element || expanded) return;
+
+    const check = () => setOverflows(element.scrollHeight > element.clientHeight + 1);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [description, expanded]);
 
   const handleClick = () => {
     if (onAccessClick) {
@@ -41,28 +59,53 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
       className="flex flex-col gap-3"
     >
       <div
-        className={`flex-1 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all group ${
-          alreadyAnswered ? 'opacity-60 grayscale hover:opacity-100 hover:grayscale-0' : ''
-        }`}
+        className="flex-1 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm"
       >
         <div className="flex justify-between items-start mb-4 gap-3">
-          <h3 className="min-w-0 flex-1 break-words text-xl font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">
+          <h3 className="min-w-0 flex-1 break-words text-xl font-bold text-slate-800">
             {form.title}
           </h3>
 
-          <div className="bg-green-50 text-green-700 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider whitespace-nowrap">
-            Activo
+          <div
+            className={`text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider whitespace-nowrap ${
+              alreadyAnswered
+                ? 'bg-emerald-50 text-emerald-800'
+                : isOpen
+                  ? 'bg-green-50 text-green-800'
+                  : 'bg-slate-100 text-slate-700'
+            }`}
+          >
+            {alreadyAnswered ? 'Ya respondido' : isOpen ? 'Abierto' : 'Próximamente'}
           </div>
         </div>
 
-        <p className="text-slate-600 mb-4 max-h-32 overflow-y-auto">
-          {form.description || 'Sin descripción disponible.'}
-        </p>
+        {description && (
+          <div className="mb-4">
+            <p
+              ref={descriptionRef}
+              id={`form-description-${form.id}`}
+              className={`text-slate-600 whitespace-pre-line ${expanded ? '' : 'line-clamp-4'}`}
+            >
+              {description}
+            </p>
+            {(overflows || expanded) && (
+              <button
+                type="button"
+                onClick={() => setExpanded((value) => !value)}
+                aria-expanded={expanded}
+                aria-controls={`form-description-${form.id}`}
+                className="mt-1 min-h-11 text-sm font-semibold text-indigo-700 hover:text-indigo-800 underline-offset-4 hover:underline"
+              >
+                {expanded ? 'Leer menos' : 'Leer más'}
+              </button>
+            )}
+          </div>
+        )}
 
         {form.form_type === 'payment' && (
           <div className="mb-4 flex items-start gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2.5">
             <Receipt className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
-            <span className="text-xs font-semibold text-emerald-800">
+            <span className="text-sm font-semibold text-emerald-800">
               Formulario de pago: se adjunta un único justificante por formulario
             </span>
           </div>
@@ -71,7 +114,7 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
         {form.form_type === 'payment' && !!form.payment_previous_activities?.length && (
           <div className="mb-4 flex items-start gap-2 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2.5">
             <Receipt className="w-4 h-4 text-sky-700 flex-shrink-0 mt-0.5" />
-            <span className="text-xs font-semibold text-sky-800">
+            <span className="text-sm font-semibold text-sky-800">
               Segundo plazo: se paga solo la diferencia con lo ya pagado en el plazo anterior
             </span>
           </div>
@@ -80,7 +123,7 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
         {form.dni_verification_enabled && (
           <div className="mb-4 flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
             <IdCard className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
-            <span className="text-xs font-semibold text-amber-800">
+            <span className="text-sm font-semibold text-amber-800">
               Requiere verificar el DNI con el móvil
             </span>
           </div>
@@ -111,14 +154,20 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
             <button
               type="button"
               onClick={handleClick}
-              className="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 transition-all shadow-indigo-100 shadow-lg group-hover:-translate-y-0.5"
+              className={`w-full py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors ${
+                alreadyAnswered
+                  ? 'bg-white text-indigo-700 border-2 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50'
+                  : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-100'
+              }`}
             >
-              Acceder al Formulario
-              <ExternalLink className="w-4 h-4" />
+              {alreadyAnswered ? 'Volver a rellenarlo' : 'Rellenar el formulario'}
+              <ArrowRight className="w-4 h-4" />
             </button>
           ) : (
-            <div className="text-sm text-slate-500 font-medium">
-              Disponible próximamente
+            <div className="text-sm text-slate-600 font-medium">
+              {form.open_date
+                ? 'Todavía no está abierto. Podrás rellenarlo a partir de la fecha de apertura.'
+                : 'Todavía no está abierto.'}
             </div>
           )}
 
@@ -130,9 +179,9 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
                 <button
                   type="button"
                   onClick={handleCircularClick}
-                  className="w-full bg-slate-100 text-slate-700 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition-all"
+                  className="w-full bg-slate-100 text-slate-700 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition-colors"
                 >
-                  Acceder a circular
+                  Ver la circular
                   <FileText className="w-4 h-4" />
                 </button>
               )}
@@ -141,9 +190,9 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
                 <button
                   type="button"
                   onClick={handleAuthorizationClick}
-                  className="w-full bg-slate-100 text-slate-700 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition-all"
+                  className="w-full bg-slate-100 text-slate-700 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition-colors"
                 >
-                  Acceder a autorización
+                  Ver la autorización
                   <ShieldCheck className="w-4 h-4" />
                 </button>
               )}
@@ -156,9 +205,9 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
         <p className="flex items-start gap-2 px-1 text-sm text-slate-600">
           <CircleCheck className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
           <span>
-            Pensamos que ya has respondido este formulario, si crees que no es así o quieres
-            cambiar tus respuestas, vuelve a rellenarlo pinchando en él y nos quedaremos siempre
-            con la respuesta más reciente.
+            Parece que ya has respondido este formulario. Si quieres cambiar algo, o crees que no
+            llegaste a enviarlo, vuelve a rellenarlo: siempre nos quedamos con la respuesta más
+            reciente.
           </span>
         </p>
       )}

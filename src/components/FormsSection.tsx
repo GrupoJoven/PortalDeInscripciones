@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { AlertCircle, Clock } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -8,6 +9,8 @@ import type { PublicHomeForm } from '../types';
 type FormsSectionProps = {
   title: string;
   description: string;
+  /** Aviso opcional bajo la descripción, antes de las tarjetas. */
+  notice?: ReactNode;
   icon: LucideIcon;
   availableForms: PublicHomeForm[];
   upcomingForms: PublicHomeForm[];
@@ -23,6 +26,7 @@ type FormsSectionProps = {
 export default function FormsSection({
   title,
   description,
+  notice,
   icon: Icon,
   availableForms,
   upcomingForms,
@@ -46,6 +50,7 @@ export default function FormsSection({
           <h2 className="text-3xl font-bold text-slate-900 tracking-tight">{title}</h2>
         </div>
         <p className="mt-3 text-slate-600">{description}</p>
+        {notice && <div className="mt-4">{notice}</div>}
       </motion.div>
 
       {loading ? (
@@ -83,7 +88,7 @@ export default function FormsSection({
             <div className={availableForms.length > 0 ? 'mt-10' : ''}>
               <h3 className="flex items-center gap-2 text-xl font-bold text-slate-700 mb-6">
                 <Clock className="w-5 h-5 text-slate-400" />
-                Próximamente...
+                Próximamente
               </h3>
 
               <motion.div

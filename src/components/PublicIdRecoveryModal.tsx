@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { motion } from 'motion/react';
 import { X, Mail, AlertCircle, KeyRound } from 'lucide-react';
+
+import Modal from './ui/Modal';
 
 type PublicIdRecoveryModalProps = {
   onClose: () => void;
@@ -23,7 +24,7 @@ export default function PublicIdRecoveryModal({ onClose }: PublicIdRecoveryModal
     const cleanEmail = email.trim().toLowerCase();
 
     if (!cleanEmail) {
-      setError('Debes introducir un correo electrónico.');
+      setError('Escribe tu correo electrónico para continuar.');
       setInfo('');
       return;
     }
@@ -48,26 +49,21 @@ export default function PublicIdRecoveryModal({ onClose }: PublicIdRecoveryModal
       const result: { ok: boolean; message?: string } = await response.json();
 
       if (!response.ok || !result.ok) {
-        setError(result.message ?? 'No se ha podido procesar la petición. Inténtalo más tarde.');
+        setError(result.message ?? 'No hemos podido enviarte los códigos. Vuelve a intentarlo en un momento. Si sigue sin funcionar, escríbenos a grupojoven@sanpas.es.');
         return;
       }
 
       setInfo(result.message ?? 'Revisa tu bandeja de entrada.');
     } catch (err) {
       console.error(err);
-      setError('No se ha podido procesar la petición. Inténtalo más tarde.');
+      setError('No hemos podido enviarte los códigos. Revisa tu conexión a internet y vuelve a intentarlo. Si sigue sin funcionar, escríbenos a grupojoven@sanpas.es.');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 18, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 relative"
-      >
+    <Modal onClose={onClose} labelledBy="public-id-recovery-title">
         <button
           type="button"
           onClick={onClose}
@@ -81,7 +77,9 @@ export default function PublicIdRecoveryModal({ onClose }: PublicIdRecoveryModal
           <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
             <KeyRound className="w-5 h-5" />
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-2">¿No sabes tu código?</h2>
+          <h2 id="public-id-recovery-title" className="text-2xl font-bold text-slate-900 mb-2">
+            ¿No sabes el código de tu hijo/a?
+          </h2>
           <p className="text-slate-600 text-sm">
             Escribe el correo electrónico de contacto que nos diste al apuntar a tu hijo/a. Te
             enviaremos a ese correo los códigos de todos tus hijos.
@@ -90,7 +88,7 @@ export default function PublicIdRecoveryModal({ onClose }: PublicIdRecoveryModal
 
         {info ? (
           <div className="space-y-4">
-            <div className="text-blue-700 bg-blue-50 p-3 rounded-xl border border-blue-100">
+            <div role="status" className="text-sky-800 bg-sky-50 p-3 rounded-xl border border-sky-200">
               <span className="text-sm font-medium">{info}</span>
             </div>
             <button
@@ -104,24 +102,35 @@ export default function PublicIdRecoveryModal({ onClose }: PublicIdRecoveryModal
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
+              <label
+                htmlFor="public-id-recovery-email"
+                className="block text-sm font-medium text-slate-700 mb-2"
+              >
                 Correo electrónico de contacto
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
+                  id="public-id-recovery-email"
                   type="email"
+                  autoComplete="email"
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? 'public-id-recovery-error' : undefined}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="correo@ejemplo.com"
                   className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  autoFocus
+                  data-autofocus
                 />
               </div>
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 text-red-600 bg-red-50 p-3 rounded-xl border border-red-100">
+              <div
+                id="public-id-recovery-error"
+                role="alert"
+                className="flex items-start gap-2 text-red-700 bg-red-50 p-3 rounded-xl border border-red-200"
+              >
                 <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
                 <span className="text-sm font-medium">{error}</span>
               </div>
@@ -136,7 +145,6 @@ export default function PublicIdRecoveryModal({ onClose }: PublicIdRecoveryModal
             </button>
           </form>
         )}
-      </motion.div>
-    </div>
+    </Modal>
   );
 }

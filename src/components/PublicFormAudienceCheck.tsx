@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import { X, Users, UserRound } from 'lucide-react';
 
 import type { PublicHomeForm } from '../types';
+import Modal from './ui/Modal';
 
 type PublicFormAudienceCheckProps = {
   form: PublicHomeForm;
@@ -28,14 +28,22 @@ export default function PublicFormAudienceCheck({
   onForgotCode,
 }: PublicFormAudienceCheckProps) {
   const [isMember, setIsMember] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const isFirstRender = useRef(true);
+
+  // Al cambiar de paso, el botón pulsado desaparece: se lleva el foco al
+  // nuevo título para que se lea lo que ha cambiado.
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    headingRef.current?.focus();
+  }, [isMember]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 18, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 relative"
-      >
+    <Modal onClose={onCancel} labelledBy="audience-check-title">
         <button
           type="button"
           onClick={onCancel}
@@ -51,7 +59,7 @@ export default function PublicFormAudienceCheck({
               <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
                 <Users className="w-5 h-5" />
               </div>
-              <h2 className="text-2xl font-bold text-slate-900 mb-2">Antes de empezar</h2>
+              <h2 id="audience-check-title" ref={headingRef} tabIndex={-1} className="outline-none text-2xl font-bold text-slate-900 mb-2">Antes de empezar</h2>
               <p className="text-sm font-semibold text-slate-800 mb-3">{form.title}</p>
               <p className="text-slate-700">
                 ¿Tu hijo/a ya está en un grupo de Preconfirmación o Confirmación del Grupo Joven
@@ -63,16 +71,16 @@ export default function PublicFormAudienceCheck({
               <button
                 type="button"
                 onClick={() => setIsMember(true)}
-                className="w-full bg-slate-100 text-slate-800 px-4 py-3 rounded-xl font-bold hover:bg-slate-200 transition-colors"
+                className="w-full text-left bg-white border-2 border-slate-200 text-slate-800 px-4 py-3 rounded-xl font-bold hover:border-indigo-300 hover:bg-indigo-50 transition-colors"
               >
                 Sí, ya está en un grupo de Preconfirmación o Confirmación del Grupo Joven.
               </button>
               <button
                 type="button"
                 onClick={() => onContinue(form)}
-                className="w-full bg-indigo-600 text-white px-4 py-3 rounded-xl font-bold hover:bg-indigo-700 transition-colors"
+                className="w-full text-left bg-white border-2 border-slate-200 text-slate-800 px-4 py-3 rounded-xl font-bold hover:border-indigo-300 hover:bg-indigo-50 transition-colors"
               >
-                No, es nuevo/a o pertenece a comunión/postcomunión.
+                No, es nuevo/a, es de Comunión o es de Postcomunión.
               </button>
             </div>
           </>
@@ -82,7 +90,7 @@ export default function PublicFormAudienceCheck({
               <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
                 <UserRound className="w-5 h-5" />
               </div>
-              <h2 className="text-2xl font-bold text-slate-900 mb-2">Este no es tu formulario</h2>
+              <h2 id="audience-check-title" ref={headingRef} tabIndex={-1} className="outline-none text-2xl font-bold text-slate-900 mb-2">Este no es tu formulario</h2>
               <p className="text-slate-700">
                 Los formularios de tu hijo/a están en <strong>«Tus formularios»</strong>. Para
                 verlos, escribe su código (empieza por <strong>SANP-</strong>) en el recuadro de la
@@ -115,7 +123,6 @@ export default function PublicFormAudienceCheck({
             </div>
           </>
         )}
-      </motion.div>
-    </div>
+    </Modal>
   );
 }

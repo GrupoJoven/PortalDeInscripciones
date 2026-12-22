@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T10:00:00Z",
+  "title": "Design System: Portal de Inscripciones del Grupo Joven",
+  "extensions": {
+    "colorMeta": {
+      "indigo-confianza": { "role": "primary", "displayName": "Índigo confianza", "canonical": "oklch(0.511 0.262 276.966)", "tailwind": "indigo-600", "tonalRamp": ["#1e1b4b", "#312e81", "#3730a3", "#4338ca", "#4f46e5", "#818cf8", "#c7d2fe", "#eef2ff"] },
+      "indigo-confianza-deep": { "role": "primary", "displayName": "Índigo confianza profundo", "tailwind": "indigo-700" },
+      "indigo-confianza-soft": { "role": "primary", "displayName": "Índigo confianza suave", "tailwind": "indigo-50" },
+      "indigo-confianza-ring": { "role": "primary", "displayName": "Anillo índigo", "tailwind": "indigo-100" },
+      "indigo-confianza-focus": { "role": "primary", "displayName": "Índigo confianza foco", "tailwind": "indigo-500" },
+      "esmeralda-pagos": { "role": "secondary", "displayName": "Esmeralda pagos", "tailwind": "emerald-700", "tonalRamp": ["#022c22", "#064e3b", "#065f46", "#047857", "#059669", "#34d399", "#a7f3d0", "#ecfdf5"] },
+      "esmeralda-pagos-soft": { "role": "secondary", "displayName": "Esmeralda pagos suave", "tailwind": "emerald-50" },
+      "esmeralda-pagos-line": { "role": "secondary", "displayName": "Esmeralda pagos borde", "tailwind": "emerald-200" },
+      "ambar-aviso": { "role": "tertiary", "displayName": "Ámbar aviso", "tailwind": "amber-800", "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#fbbf24", "#fde68a", "#fffbeb"] },
+      "ambar-aviso-soft": { "role": "tertiary", "displayName": "Ámbar aviso suave", "tailwind": "amber-50" },
+      "ambar-aviso-line": { "role": "tertiary", "displayName": "Ámbar aviso borde", "tailwind": "amber-200" },
+      "rojo-error": { "role": "tertiary", "displayName": "Rojo error", "tailwind": "red-700", "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#f87171", "#fecaca", "#fef2f2"] },
+      "rojo-error-soft": { "role": "tertiary", "displayName": "Rojo error suave", "tailwind": "red-50" },
+      "rojo-error-line": { "role": "tertiary", "displayName": "Rojo error borde", "tailwind": "red-200" },
+      "cielo-info": { "role": "tertiary", "displayName": "Cielo info", "tailwind": "sky-800", "tonalRamp": ["#082f49", "#0c4a6e", "#075985", "#0369a1", "#0284c7", "#38bdf8", "#bae6fd", "#f0f9ff"] },
+      "cielo-info-soft": { "role": "tertiary", "displayName": "Cielo info suave", "tailwind": "sky-50" },
+      "cielo-info-line": { "role": "tertiary", "displayName": "Cielo info borde", "tailwind": "sky-200" },
+      "verde-activo": { "role": "tertiary", "displayName": "Verde activo", "tailwind": "green-700", "tonalRamp": ["#052e16", "#14532d", "#166534", "#15803d", "#16a34a", "#4ade80", "#bbf7d0", "#f0fdf4"] },
+      "verde-activo-soft": { "role": "tertiary", "displayName": "Verde activo suave", "tailwind": "green-50" },
+      "pizarra-tinta": { "role": "neutral", "displayName": "Pizarra tinta", "canonical": "oklch(0.208 0.042 265.755)", "tailwind": "slate-900", "tonalRamp": ["#020617", "#0f172a", "#1e293b", "#334155", "#475569", "#94a3b8", "#e2e8f0", "#f8fafc"] },
+      "pizarra-titulo": { "role": "neutral", "displayName": "Pizarra título", "tailwind": "slate-800" },
+      "pizarra-fuerte": { "role": "neutral", "displayName": "Pizarra fuerte", "tailwind": "slate-700" },
+      "pizarra-texto": { "role": "neutral", "displayName": "Pizarra texto", "canonical": "oklch(0.446 0.043 257.281)", "tailwind": "slate-600" },
+      "pizarra-suave": { "role": "neutral", "displayName": "Pizarra suave", "tailwind": "slate-500" },
+      "pizarra-tenue": { "role": "neutral", "displayName": "Pizarra tenue", "tailwind": "slate-400" },
+      "pizarra-borde-fuerte": { "role": "neutral", "displayName": "Pizarra borde fuerte", "tailwind": "slate-300" },
+      "pizarra-borde": { "role": "neutral", "displayName": "Pizarra borde", "tailwind": "slate-200" },
+      "pizarra-relleno": { "role": "neutral", "displayName": "Pizarra relleno", "tailwind": "slate-100" },
+      "pizarra-fondo": { "role": "neutral", "displayName": "Pizarra fondo", "canonical": "oklch(0.984 0.003 247.858)", "tailwind": "slate-50" },
+      "blanco": { "role": "neutral", "displayName": "Blanco", "tailwind": "white" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Solo el titular de la portada (text-5xl font-extrabold tracking-tight)." },
+      "headline": { "displayName": "Headline", "purpose": "Títulos de sección y cabeceras de página (text-3xl font-bold tracking-tight)." },
+      "title": { "displayName": "Title", "purpose": "Títulos de tarjeta y subtítulos de grupo (text-xl font-bold)." },
+      "lead": { "displayName": "Lead", "purpose": "Frase explicativa bajo el titular (text-xl leading-relaxed)." },
+      "body": { "displayName": "Body", "purpose": "Descripciones y párrafos; los botones lo usan en font-bold." },
+      "body-sm": { "displayName": "Body small", "purpose": "Tamaño de trabajo: avisos, metadatos, ayudas y panel de administración (text-sm)." },
+      "label": { "displayName": "Label", "purpose": "Etiquetas de campo, insignias de estado y rótulos (text-xs font-bold uppercase tracking-wider/widest)." },
+      "code": { "displayName": "Code", "purpose": "Identificadores SANP-XXXX-XXX y entradas entry.XXXX en los campos (font-mono)." }
+    },
+    "shadows": [
+      { "name": "reposo", "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)", "purpose": "Tarjetas, campo del código y pestaña activa (shadow-sm)." },
+      { "name": "hover-tarjeta", "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)", "purpose": "Tarjeta de formulario en hover (shadow-md)." },
+      { "name": "halo-accion", "value": "0 10px 15px -3px #e0e7ff, 0 4px 6px -4px #e0e7ff", "purpose": "Botón de la guía, botón principal de tarjeta y asistente flotante (shadow-lg shadow-indigo-100/200)." },
+      { "name": "modal", "value": "0 25px 50px -12px rgb(0 0 0 / 0.25)", "purpose": "Paneles de modal y tarjeta de acceso (shadow-2xl)." },
+      { "name": "capa-modal", "value": "rgb(15 23 42 / 0.5) + backdrop-filter: blur(4px)", "purpose": "Capa oscura bajo los modales (bg-slate-900/50 backdrop-blur-sm)." }
+    ],
+    "focus": [
+      { "name": "campo", "value": "border-color: #6366f1; box-shadow: 0 0 0 4px #e0e7ff; outline: none", "purpose": "Foco de todos los campos de texto (focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500)." }
+    ],
+    "motion": [
+      { "name": "entrada-tarjeta", "value": "opacity 0→1, translateY 20px→0 (motion/react, spring por defecto)", "purpose": "Aparición de tarjetas de formulario y titulares." },
+      { "name": "entrada-aviso", "value": "opacity 0→1, translateY 10px→0", "purpose": "Mensajes de error e información." },
+      { "name": "entrada-modal", "value": "opacity 0→1, scale 0.95–0.98→1, translateY 18px→0", "purpose": "Apertura de modales y del asistente." },
+      { "name": "transicion-estado", "value": "transition-all / transition-colors, 150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Hover y foco de botones, enlaces y campos (valores por defecto de Tailwind)." },
+      { "name": "elevacion-hover", "value": "translateY(-2px)", "purpose": "Botón principal de tarjeta y botón de la guía en hover." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "La única acción principal de una tarjeta o modal; a todo el ancho dentro de las tarjetas.",
+      "html": "<button class='ds-btn-primary'>Acceder al Formulario<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6'/><path d='M10 14 21 3'/><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px 16px; background: #4f46e5; color: #fff; border: none; border-radius: 12px; font: 700 1rem/1.5 ui-sans-serif, system-ui, sans-serif; box-shadow: 0 10px 15px -3px #e0e7ff, 0 4px 6px -4px #e0e7ff; cursor: pointer; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: #4338ca; transform: translateY(-2px); } .ds-btn-primary:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(0); background: #3730a3; } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acciones de apoyo como abrir la circular o la autorización.",
+      "html": "<button class='ds-btn-secondary'>Acceder a circular<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/><path d='M14 2v4a2 2 0 0 0 2 2h4'/></svg></button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px 16px; background: #f1f5f9; color: #334155; border: none; border-radius: 12px; font: 700 1rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-secondary:hover { background: #e2e8f0; } .ds-btn-secondary:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; } .ds-btn-secondary:active { background: #cbd5e1; }"
+    },
+    {
+      "name": "Botón héroe",
+      "kind": "button",
+      "refersTo": "button-hero",
+      "description": "El botón de la guía del portal en la portada.",
+      "html": "<a class='ds-btn-hero' href='#'><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 7v14'/><path d='M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/></svg>GUÍA DEL PORTAL DE INSCRIPCIONES</a>",
+      "css": ".ds-btn-hero { display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 16px 32px; background: #4f46e5; color: #fff; text-decoration: none; border-radius: 16px; font: 800 1.125rem/1.75rem ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.025em; box-shadow: 0 10px 15px -3px #e0e7ff, 0 4px 6px -4px #e0e7ff; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-hero:hover { background: #4338ca; transform: translateY(-2px); } .ds-btn-hero:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; } .ds-btn-hero:active { transform: translateY(0); }"
+    },
+    {
+      "name": "Campo estándar",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de texto de formularios y del panel, con foco de anillo índigo.",
+      "html": "<label class='ds-field'><span class='ds-field-label'>Email</span><input class='ds-input' placeholder='ej: coordinador@parroquia.es'></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; font-family: ui-sans-serif, system-ui, sans-serif; } .ds-field-label { margin-left: 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #64748b; } .ds-input { width: 100%; box-sizing: border-box; padding: 12px 16px; background: #f8fafc; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 12px; font: 400 1rem/1.5 ui-sans-serif, system-ui, sans-serif; outline: none; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-input::placeholder { color: #94a3b8; } .ds-input:hover { border-color: #cbd5e1; } .ds-input:focus-visible, .ds-input:focus { border-color: #6366f1; box-shadow: 0 0 0 4px #e0e7ff; }"
+    },
+    {
+      "name": "Campo del código",
+      "kind": "input",
+      "refersTo": "input-code",
+      "description": "El campo del identificador SANP-XXXX-XXX de la portada, con botón embebido.",
+      "html": "<form class='ds-code'><svg class='ds-code-icon' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='11' x='3' y='11' rx='2' ry='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/></svg><input class='ds-code-input' placeholder='SANP-XXXX-XXX'><button class='ds-code-btn' type='button'>Verificar</button></form>",
+      "css": ".ds-code { position: relative; max-width: 28rem; font-family: ui-sans-serif, system-ui, sans-serif; } .ds-code-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; transition: color 150ms; } .ds-code:focus-within .ds-code-icon { color: #6366f1; } .ds-code-input { width: 100%; box-sizing: border-box; padding: 16px 112px 16px 48px; background: #fff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 16px; font-size: 1.125rem; line-height: 1.75rem; text-transform: uppercase; outline: none; box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); transition: all 150ms; } .ds-code-input:focus { border-color: #6366f1; box-shadow: 0 0 0 4px #e0e7ff; } .ds-code-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding: 8px 16px; background: #4f46e5; color: #fff; border: none; border-radius: 8px; font: 600 0.875rem/1.25rem ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background 150ms; } .ds-code-btn:hover { background: #4338ca; } .ds-code-btn:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; } .ds-code-btn:active { background: #3730a3; }"
+    },
+    {
+      "name": "Tarjeta de formulario",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Una tarjeta por formulario: título, estado, descripción, avisos, fechas y acciones.",
+      "html": "<article class='ds-card'><header class='ds-card-head'><h3 class='ds-card-title'>Acampada Preconfirmación</h3><span class='ds-chip'>Activo</span></header><p class='ds-card-desc'>Inscripción para la acampada de primavera de los grupos de Preconfirmación.</p><div class='ds-notice ds-notice-aviso'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><line x1='12' x2='12' y1='8' y2='12'/><line x1='12' x2='12.01' y1='16' y2='16'/></svg><span>Requiere verificar el DNI con el móvil</span></div><p class='ds-card-meta'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='18' x='3' y='4' rx='2'/><path d='M16 2v4'/><path d='M8 2v4'/><path d='M3 10h18'/></svg>Cierra: 15 de marzo de 2027 23:59</p><button class='ds-card-btn'>Acceder al Formulario</button></article>",
+      "css": ".ds-card { max-width: 22rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; font-family: ui-sans-serif, system-ui, sans-serif; box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); transition: all 150ms; } .ds-card:hover { box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); } .ds-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; } .ds-card-title { margin: 0; font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; color: #1e293b; transition: color 150ms; } .ds-card:hover .ds-card-title { color: #4f46e5; } .ds-chip { white-space: nowrap; padding: 4px 10px; border-radius: 9999px; background: #f0fdf4; color: #15803d; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; } .ds-card-desc { margin: 0 0 16px; color: #475569; line-height: 1.5; } .ds-notice { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid; font-size: 0.75rem; font-weight: 600; } .ds-notice svg { flex-shrink: 0; margin-top: 1px; } .ds-notice-aviso { background: #fffbeb; border-color: #fde68a; color: #92400e; } .ds-card-meta { display: flex; align-items: center; gap: 8px; margin: 0 0 24px; font-size: 0.875rem; color: #64748b; } .ds-card-btn { width: 100%; padding: 12px 16px; background: #4f46e5; color: #fff; border: none; border-radius: 12px; font: 700 1rem/1.5 ui-sans-serif, system-ui, sans-serif; box-shadow: 0 10px 15px -3px #e0e7ff, 0 4px 6px -4px #e0e7ff; cursor: pointer; transition: all 150ms; } .ds-card-btn:hover { background: #4338ca; } .ds-card:hover .ds-card-btn { transform: translateY(-2px); } .ds-card-btn:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; } .ds-card-btn:active { background: #3730a3; }"
+    },
+    {
+      "name": "Avisos tintados",
+      "kind": "custom",
+      "refersTo": "notice-pago",
+      "description": "Avisos de pago, información, requisito y error: fondo 50, borde 200 y texto 700/800 de la misma familia.",
+      "html": "<div class='ds-notices'><div class='ds-n ds-n-pago'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><line x1='12' x2='12' y1='8' y2='12'/><line x1='12' x2='12.01' y1='16' y2='16'/></svg><span>Formulario de pago: se adjunta un único justificante por formulario</span></div><div class='ds-n ds-n-info'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><line x1='12' x2='12' y1='8' y2='12'/><line x1='12' x2='12.01' y1='16' y2='16'/></svg><span>Segundo plazo: se paga solo la diferencia con lo ya pagado</span></div><div class='ds-n ds-n-error'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><line x1='12' x2='12' y1='8' y2='12'/><line x1='12' x2='12.01' y1='16' y2='16'/></svg><span>No se han podido cargar los precios. Inténtalo de nuevo más tarde.</span></div></div>",
+      "css": ".ds-notices { display: flex; flex-direction: column; gap: 12px; max-width: 28rem; font-family: ui-sans-serif, system-ui, sans-serif; } .ds-n { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid; border-radius: 12px; font-size: 0.75rem; line-height: 1rem; font-weight: 600; } .ds-n svg { flex-shrink: 0; } .ds-n-pago { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; } .ds-n-info { background: #f0f9ff; border-color: #bae6fd; color: #075985; } .ds-n-error { background: #fef2f2; border-color: #fecaca; color: #b91c1c; font-size: 0.875rem; font-weight: 500; }"
+    },
+    {
+      "name": "Barra de navegación",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Barra superior fija con logotipo, nombre del portal, enlaces con icono y acceso de coordinadores.",
+      "html": "<nav class='ds-nav'><a class='ds-nav-brand' href='#'>Portal de Inscripciones</a><div class='ds-nav-links'><a class='ds-nav-link' href='#'>Tutoriales</a><a class='ds-nav-link ds-nav-link-pago' href='#'>Calculadora de pagos</a><a class='ds-nav-admin' href='#'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='11' x='3' y='11' rx='2' ry='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/></svg>Admin</a></div></nav>",
+      "css": ".ds-nav { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #fff; border-bottom: 1px solid #e2e8f0; font-family: ui-sans-serif, system-ui, sans-serif; } .ds-nav-brand { font-size: 1.125rem; font-weight: 700; color: #0f172a; text-decoration: none; } .ds-nav-links { display: flex; align-items: center; gap: 16px; } .ds-nav-link { color: #475569; font-weight: 500; text-decoration: none; transition: color 150ms; } .ds-nav-link:hover { color: #4f46e5; } .ds-nav-link-pago:hover { color: #047857; } .ds-nav-link:focus-visible, .ds-nav-admin:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; border-radius: 4px; } .ds-nav-admin { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: #f1f5f9; color: #334155; border-radius: 8px; font-weight: 500; text-decoration: none; transition: background 150ms; } .ds-nav-admin:hover { background: #e2e8f0; } .ds-nav-admin:active { background: #cbd5e1; }"
+    },
+    {
+      "name": "Pestañas segmentadas",
+      "kind": "nav",
+      "refersTo": "tab-segmented",
+      "description": "Selector de pestañas del panel de administración.",
+      "html": "<div class='ds-tabs' role='tablist'><button class='ds-tab ds-tab-active' role='tab' aria-selected='true'>Formularios</button><button class='ds-tab' role='tab' aria-selected='false'>Accesos</button><button class='ds-tab' role='tab' aria-selected='false'>Enlaces</button></div>",
+      "css": ".ds-tabs { display: inline-flex; padding: 4px; background: #f1f5f9; border-radius: 12px; font-family: ui-sans-serif, system-ui, sans-serif; } .ds-tab { padding: 8px 24px; border: none; border-radius: 8px; background: transparent; color: #64748b; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 150ms; } .ds-tab:hover { color: #334155; } .ds-tab:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; } .ds-tab:active { color: #0f172a; } .ds-tab-active { background: #fff; color: #4f46e5; box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); } .ds-tab-active:hover { color: #4f46e5; }"
+    },
+    {
+      "name": "Modal",
+      "kind": "custom",
+      "refersTo": "modal",
+      "description": "Panel de diálogo sobre capa oscura translúcida con desenfoque.",
+      "html": "<div class='ds-scrim'><div class='ds-modal' role='dialog' aria-labelledby='ds-modal-t'><h2 id='ds-modal-t' class='ds-modal-title'>¿No sabes el código de tu hijo/a?</h2><p class='ds-modal-text'>Escribe el email de contacto y te enviaremos los códigos asociados.</p><button class='ds-modal-btn'>Enviar códigos</button></div></div>",
+      "css": ".ds-scrim { display: flex; align-items: center; justify-content: center; padding: 24px; background: rgb(15 23 42 / 0.5); backdrop-filter: blur(4px); font-family: ui-sans-serif, system-ui, sans-serif; } .ds-modal { width: 100%; max-width: 28rem; box-sizing: border-box; padding: 24px; background: #fff; border: 1px solid #e2e8f0; border-radius: 24px; box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25); } .ds-modal-title { margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; color: #0f172a; } .ds-modal-text { margin: 0 0 24px; color: #475569; font-size: 0.875rem; line-height: 1.43; } .ds-modal-btn { width: 100%; padding: 12px 16px; background: #4f46e5; color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: background 150ms; } .ds-modal-btn:hover { background: #4338ca; } .ds-modal-btn:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; } .ds-modal-btn:active { background: #3730a3; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La ventanilla amable",
+    "overview": "El portal funciona como la ventanilla de la parroquia en un buen día: está ordenada, se entiende a la primera y hay alguien que te dice qué hacer después. El fondo es un gris pizarra muy claro y sobre él se colocan tarjetas blancas de esquinas generosas, una por formulario o por tarea. El índigo marca lo que se puede hacer y los avisos de colores suaves explican lo que hay que saber antes de hacerlo. No hay decoración que no ayude a completar una inscripción.\n\nLa calidez no sale de adornos, sino de la claridad. Hay botones grandes que ocupan todo el ancho de la tarjeta, frases completas en lugar de etiquetas crípticas, y cada estado (abierto, próximamente, ya respondido, error) se nombra en voz alta. La jerarquía es directa: un título grande, una frase que explica y una acción principal. Lo secundario va en gris, nunca compitiendo con el índigo.\n\nEl sistema se apoya entero en los valores por defecto de Tailwind CSS v4 (paleta `slate`, `indigo`, `emerald`, `amber`, `red`, `sky` y `green`, y tipografía del sistema), sin tema propio. Esa sobriedad es intencionada: el portal debe parecer una herramienta fiable de la parroquia, no una campaña.",
+    "keyCharacteristics": [
+      "Tarjetas blancas sobre fondo pizarra claro, con borde fino y sombra apenas perceptible.",
+      "Un único color de acción, el Índigo confianza, y un color reservado al dinero, la Esmeralda pagos.",
+      "Avisos tintados (fondo 50, borde 200 y texto 700/800) con icono a la izquierda y frase completa.",
+      "Esquinas muy redondeadas (de 12 a 24px) y botones anchos y altos, pensados para el dedo.",
+      "Tipografía del sistema, con títulos en negrita extra y ligeramente apretados."
+    ],
+    "rules": [
+      { "name": "The One Action Color Rule", "body": "Solo el Índigo confianza invita a pulsar. Ningún otro color se usa para un botón principal, y si hay dos acciones, la segunda va en Pizarra relleno.", "section": "colors" },
+      { "name": "The Green Means Money Rule", "body": "La Esmeralda pagos aparece solo cuando hay un importe, un pago o un justificante de por medio. No se usa para decir «correcto» en general.", "section": "colors" },
+      { "name": "The Tinted Notice Rule", "body": "Cada aviso usa la misma familia en tres tonos: fondo 50, borde 200 y texto 700/800, con un icono del mismo color. Nunca se usa un fondo saturado con texto blanco para un aviso.", "section": "colors" },
+      { "name": "The Bold Is The Button Rule", "body": "El texto de acción va siempre en negrita (700) o en negrita extra (800) en el botón principal de la portada. El texto corrido nunca pasa de semibold (600).", "section": "typography" },
+      { "name": "The Lift On Intent Rule", "body": "Una superficie solo se eleva cuando responde al usuario: la tarjeta en hover y el botón principal, que sube 2px (`-translate-y-0.5`). En reposo, todo está casi plano.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar Índigo confianza (#4f46e5) para la única acción principal de cada tarjeta, modal o pantalla, y #4338ca en hover.",
+      "Do reservar Esmeralda pagos (#047857) para importes, pagos, justificantes y la calculadora.",
+      "Do escribir los avisos como frase completa dentro de un bloque tintado (fondo 50, borde 200 y texto 700/800), con su icono.",
+      "Do mantener los botones con al menos 12px de padding vertical, en negrita y a todo el ancho dentro de las tarjetas, para que se puedan pulsar con el dedo.",
+      "Do dar a cada campo el foco visible de borde #6366f1 más un anillo de 4px #e0e7ff.",
+      "Do usar esquinas de 12px en controles, 16px en tarjetas y 24px en modales.",
+      "Do nombrar siempre el estado de un formulario («Activo», «Disponible próximamente» o la nota de «ya has respondido»)."
+    ],
+    "donts": [
+      "Don't introducir un segundo color de acción. Si hay una acción secundaria, va en Pizarra relleno (#f1f5f9).",
+      "Don't usar el verde esmeralda como «éxito» genérico.",
+      "Don't usar fondos saturados con texto blanco para avisos; ese tratamiento es solo para botones.",
+      "Don't añadir sombras en reposo más allá de la de reposo; la elevación se gana con la interacción.",
+      "Don't traer tipografías web o un tema de color propio sin actualizar este documento: el sistema descansa en los valores por defecto de Tailwind v4.",
+      "Don't usar etiquetas de una sola palabra cuando una frase corta explica mejor la acción."
+    ]
+  }
+}
