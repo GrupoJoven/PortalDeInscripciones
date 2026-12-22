@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { X, Mail, Lock, AlertCircle, ShieldCheck, UserRound, Globe, BookOpen, Calculator, CirclePlay, MessageCircleQuestion, KeyRound, UserPlus, ChevronDown, RefreshCw } from 'lucide-react';
+import { X, Mail, Lock, AlertCircle, ShieldCheck, UserRound, Globe, BookOpen, Calculator, CirclePlay, MessageCircleQuestion, KeyRound, UserPlus, ChevronDown, RefreshCw, CircleCheck } from 'lucide-react';
 
 import { supabase } from '../lib/supabaseClient';
 import { isFormCurrentlyOpen } from '../types';
@@ -498,6 +498,19 @@ export default function HomePage() {
     }
   };
 
+  /** Deja el campo listo para el código de otro hijo/a. */
+  const startAnotherCode = () => {
+    setPublicId('');
+    setVerifiedPublicId('');
+    setRestrictedForms([]);
+    setAccessVerified(false);
+    setError('');
+    setCodeNotFound(false);
+    setInfoMessage('');
+    rememberCode('');
+    requestAnimationFrame(() => runDoorAction('code'));
+  };
+
   const handleCheckAccess = async (e: React.FormEvent) => {
     e.preventDefault();
     scrollToMyFormsRef.current = true;
@@ -663,7 +676,21 @@ export default function HomePage() {
 
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                  {/* El candado se abre en un check cuando el código es bueno:
+                      la ventanilla confirma que ha reconocido a la familia. */}
+                  {showMyForms ? (
+                    <motion.span
+                      key="verified"
+                      initial={{ scale: 0.4, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ type: 'spring', stiffness: 520, damping: 22 }}
+                      className="flex"
+                    >
+                      <CircleCheck className="h-5 w-5 text-green-700" aria-hidden="true" />
+                    </motion.span>
+                  ) : (
+                    <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                  )}
                 </div>
 
                 <input
@@ -681,7 +708,7 @@ export default function HomePage() {
                   aria-describedby={
                     error ? 'public-id-error' : codeChangedSinceCheck ? 'public-id-changed' : undefined
                   }
-                  className="block w-full pl-12 pr-28 py-4 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all text-lg shadow-sm placeholder:text-slate-500"
+                  className={`block w-full pl-12 pr-28 py-4 bg-white border rounded-2xl ${showMyForms ? 'border-green-600' : 'border-slate-200'} focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all text-lg shadow-sm placeholder:text-slate-500`}
                 />
 
                 <button
@@ -772,9 +799,38 @@ export default function HomePage() {
                 icon={UserRound}
                 availableForms={myForms.available}
                 upcomingForms={myForms.upcoming}
-                emptyMessage="No tienes formularios asignados en este momento."
+                emptyMessage={
+                  <>
+                    <p className="font-semibold text-slate-700">
+                      Ahora mismo no hay ninguna actividad abierta para este código.
+                    </p>
+                    <p className="mt-2 text-sm">
+                      Cuando abra una, aparecerá aquí y podrás entrar con el mismo código. Si
+                      esperabas alguna, pregunta a su catequista o escribe a grupojoven@sanpas.es.
+                    </p>
+                  </>
+                }
                 onAccessClick={handleRestrictedFormAccessClick}
               />
+
+              {/* Muchas familias tienen más de un hijo en el Grupo Joven, y cada
+                  uno tiene su propio código. */}
+              <div className="mt-10 flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5">
+                <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                  <UserPlus className="h-5 w-5" />
+                </span>
+                <p className="flex-1 text-slate-700">
+                  <span className="font-bold text-slate-900">¿Tienes otro hijo/a en Preconfirmación o Confirmación?</span>{' '}
+                  Cada uno tiene su propio código.
+                </p>
+                <button
+                  type="button"
+                  onClick={startAnotherCode}
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-indigo-200 px-4 text-sm font-bold text-indigo-700 hover:border-indigo-400 hover:bg-indigo-50 transition-colors"
+                >
+                  Escribir otro código
+                </button>
+              </div>
             </div>
           )}
         </motion.div>
@@ -823,7 +879,17 @@ export default function HomePage() {
               icon={Globe}
               availableForms={openForms.available}
               upcomingForms={openForms.upcoming}
-              emptyMessage="No hay formularios públicos disponibles en este momento."
+              emptyMessage={
+                <>
+                  <p className="font-semibold text-slate-700">
+                    Ahora mismo no hay ninguna inscripción abierta.
+                  </p>
+                  <p className="mt-2 text-sm">
+                    Cuando abramos una para niños/as nuevos, de Comunión o de Postcomunión,
+                    aparecerá aquí. Si tienes alguna duda, escríbenos a grupojoven@sanpas.es.
+                  </p>
+                </>
+              }
               loading={loadingPublic}
               onAccessClick={handleFormAccessClick}
             />

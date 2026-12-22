@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { AlertCircle, Clock } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 import FormCard from './FormCard';
@@ -14,7 +14,8 @@ type FormsSectionProps = {
   icon: LucideIcon;
   availableForms: PublicHomeForm[];
   upcomingForms: PublicHomeForm[];
-  emptyMessage: string;
+  /** Qué decir cuando no hay ningún formulario: el porqué y qué hacer. */
+  emptyMessage: ReactNode;
   loading?: boolean;
   onAccessClick?: (form: PublicHomeForm) => void;
 };
@@ -62,13 +63,13 @@ export default function FormsSection({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="text-center py-16 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200"
+          className="text-center px-6 py-14 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200"
         >
           <div className="bg-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
-            <AlertCircle className="w-8 h-8 text-slate-300" />
+            <Clock className="w-8 h-8 text-slate-400" />
           </div>
 
-          <p className="text-slate-500 font-medium">{emptyMessage}</p>
+          <div className="mx-auto max-w-md text-slate-600">{emptyMessage}</div>
         </motion.div>
       ) : (
         <>
