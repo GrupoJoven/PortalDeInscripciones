@@ -39,24 +39,20 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
     return () => window.removeEventListener('resize', check);
   }, [description, expanded]);
 
-  const handleClick = () => {
-    if (onAccessClick) {
-      onAccessClick(form);
-      return;
-    }
-
-    window.open(form.url, '_blank', 'noopener,noreferrer');
-  };
-
-  const handleCircularClick = () => {
-    if (!form.circular_url) return;
-    window.open(form.circular_url, '_blank', 'noopener,noreferrer');
-  };
-
-  const handleAuthorizationClick = () => {
-    if (!form.authorization_url) return;
-    window.open(form.authorization_url, '_blank', 'noopener,noreferrer');
-  };
+  // Lo que se abre en otra pestaña son enlaces de verdad y no window.open:
+  // los bloqueadores de ventanas emergentes no los paran.
+  const opensDirectly = !onAccessClick || (form.access_type === 'restricted' && !isPayment);
+  const accessClassName = `w-full py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition-colors ${
+    alreadyAnswered
+      ? 'bg-white text-indigo-700 border-2 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50'
+      : 'bg-indigo-600 text-white hover:bg-indigo-700'
+  }`;
+  const accessLabel = (
+    <>
+      {alreadyAnswered ? 'Volver a rellenarlo' : 'Rellenar el formulario'}
+      <ArrowRight className="w-4 h-4" />
+    </>
+  );
 
   return (
     <div className="flex flex-col gap-3">
@@ -164,18 +160,20 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
         {/* Los botones se alinean abajo entre tarjetas vecinas. */}
         <div className="mt-auto space-y-3">
           {isOpen ? (
-            <button
-              type="button"
-              onClick={handleClick}
-              className={`w-full py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition-colors ${
-                alreadyAnswered
-                  ? 'bg-white text-indigo-700 border-2 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50'
-                  : 'bg-indigo-600 text-white hover:bg-indigo-700'
-              }`}
-            >
-              {alreadyAnswered ? 'Volver a rellenarlo' : 'Rellenar el formulario'}
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            opensDirectly ? (
+              <a
+                href={form.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={accessClassName}
+              >
+                {accessLabel}
+              </a>
+            ) : (
+              <button type="button" onClick={() => onAccessClick?.(form)} className={accessClassName}>
+                {accessLabel}
+              </button>
+            )
           ) : (
             <div className="text-sm text-slate-600 font-medium">
               {form.open_date
@@ -189,25 +187,27 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
           {(form.circular_url || form.authorization_url) && (
             <div className="grid grid-cols-1 gap-3">
               {form.circular_url && (
-                <button
-                  type="button"
-                  onClick={handleCircularClick}
+                <a
+                  href={form.circular_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-full bg-slate-100 text-slate-700 py-3 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition-colors"
                 >
                   Ver la circular
                   <FileText className="w-4 h-4" />
-                </button>
+                </a>
               )}
 
               {form.authorization_url && (
-                <button
-                  type="button"
-                  onClick={handleAuthorizationClick}
+                <a
+                  href={form.authorization_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-full bg-slate-100 text-slate-700 py-3 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition-colors"
                 >
                   Ver la autorización
                   <ShieldCheck className="w-4 h-4" />
-                </button>
+                </a>
               )}
             </div>
           )}

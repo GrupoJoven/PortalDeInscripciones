@@ -232,17 +232,13 @@ export default function HomePage() {
   }, []);
 
   /**
-   * "Tus formularios": los de inscripción ya vienen con la URL prerrellenada;
-   * los de pago pasan antes por el aviso y la pantalla de participantes.
+   * "Tus formularios": los de pago pasan antes por el aviso y la pantalla de
+   * participantes. Los de inscripción ya vienen con la URL prerrellenada y la
+   * tarjeta los abre con un enlace normal, sin pasar por aquí.
    */
   const handleRestrictedFormAccessClick = useCallback(
     (form: PublicHomeForm) => {
-      if (form.form_type === 'payment') {
-        setPaymentGate({ form, accessPublicId: verifiedPublicId });
-        return;
-      }
-
-      window.open(form.url, '_blank', 'noopener,noreferrer');
+      setPaymentGate({ form, accessPublicId: verifiedPublicId });
     },
     [verifiedPublicId],
   );
