@@ -30,6 +30,40 @@ export default function InscriptionAssistant({
   const [conversation, setConversation] = useState<ConversationEntry[]>(INITIAL_CONVERSATION);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastEntryRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  // Si el panel se cierra por una acción (p. ej. «Escribir el código»), el
+  // foco lo coloca esa acción; si se cierra con la X o con Escape, vuelve al
+  // botón flotante.
+  const closedByActionRef = useRef(false);
+  const wasOpenRef = useRef(open);
+  // Hay una conversación empezada: el botón flotante invita a retomarla.
+  const hasProgress = conversation.length > 1;
+
+  useEffect(() => {
+    if (open) {
+      // Al abrir, el foco va al último mensaje para que se lea.
+      lastEntryRef.current?.focus({ preventScroll: true });
+    } else if (wasOpenRef.current && !closedByActionRef.current) {
+      // El botón flotante vuelve a montarse tras la animación de salida.
+      requestAnimationFrame(() => launcherRef.current?.focus());
+    }
+
+    wasOpenRef.current = open;
+    closedByActionRef.current = false;
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      // Si hay una ventana modal encima, Escape es suyo.
+      if (event.key !== 'Escape' || document.querySelector('[aria-modal="true"]')) return;
+      onOpenChange(false);
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open, onOpenChange]);
 
   // Se coloca al principio del último intercambio (no al final): las
   // respuestas con pasos son largas y hay que leerlas desde arriba.
@@ -38,20 +72,37 @@ export default function InscriptionAssistant({
     scrollRef.current.scrollTo({ top: lastEntryRef.current.offsetTop - 16, behavior: 'smooth' });
   }, [conversation, open]);
 
+  // Al elegir una opción, sus botones desaparecen: el foco pasa a la nueva
+  // respuesta para que el lector de pantalla la lea entera.
+  const focusNewEntryRef = useRef(false);
+  useEffect(() => {
+    if (!focusNewEntryRef.current) return;
+    focusNewEntryRef.current = false;
+    lastEntryRef.current?.focus({ preventScroll: true });
+  }, [conversation]);
+
   const choose = (label: string, next: AssistantNodeId) => {
+    focusNewEntryRef.current = true;
     setConversation((current) => [...current, { nodeId: next, choice: label }]);
   };
 
   const goBack = () => {
+    focusNewEntryRef.current = true;
     setConversation((current) => (current.length > 1 ? current.slice(0, -1) : current));
   };
 
-  const restart = () => setConversation(INITIAL_CONVERSATION);
+  const restart = () => {
+    focusNewEntryRef.current = true;
+    setConversation(INITIAL_CONVERSATION);
+  };
 
   const runAction = (action: AssistantAction) => {
-    onAction(action);
     // La guía se abre en otra pestaña: el panel puede quedarse abierto.
-    if (action !== 'guide') onOpenChange(false);
+    if (action !== 'guide') {
+      closedByActionRef.current = true;
+      onOpenChange(false);
+    }
+    onAction(action);
   };
 
   return (
@@ -59,6 +110,7 @@ export default function InscriptionAssistant({
       <AnimatePresence>
         {!open && (
           <motion.button
+            ref={launcherRef}
             type="button"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -67,7 +119,7 @@ export default function InscriptionAssistant({
             className="fixed bottom-4 right-4 z-40 flex items-center gap-2 bg-indigo-600 text-white pl-4 pr-5 py-3 rounded-full font-bold shadow-lg shadow-indigo-200 hover:bg-indigo-700 transition-colors"
           >
             <MessageCircleQuestion className="w-5 h-5" />
-            ¿Te ayudo?
+            {hasProgress ? 'Ver los pasos' : '¿Te ayudamos?'}
           </motion.button>
         )}
       </AnimatePresence>
@@ -79,19 +131,19 @@ export default function InscriptionAssistant({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
             role="dialog"
-            aria-label="Asistente de inscripción"
+            aria-labelledby="assistant-title"
             className="fixed bottom-4 right-4 z-40 w-[min(26rem,calc(100vw-2rem))] h-[min(40rem,calc(100dvh-6rem))] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
           >
             <div className="flex items-center gap-3 px-5 py-4 bg-indigo-600 text-white">
               <MessageCircleQuestion className="w-6 h-6 flex-shrink-0" />
               <div className="min-w-0 flex-1">
-                <p className="font-bold leading-tight">Asistente de inscripción</p>
-                <p className="text-xs text-indigo-100">Te guío paso a paso</p>
+                <h2 id="assistant-title" className="font-bold leading-tight">Asistente de inscripción</h2>
+                <p className="text-xs text-indigo-100">Te guiamos paso a paso</p>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="text-indigo-100 hover:text-white"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-indigo-100 hover:text-white"
                 aria-label="Cerrar el asistente"
               >
                 <X className="w-5 h-5" />
@@ -107,7 +159,8 @@ export default function InscriptionAssistant({
                   <div
                     key={`${entry.nodeId}-${index}`}
                     ref={isCurrent ? lastEntryRef : undefined}
-                    className="space-y-4"
+                    tabIndex={isCurrent ? -1 : undefined}
+                    className="space-y-4 rounded-2xl outline-none"
                   >
                     {entry.choice && (
                       <div className="flex justify-end">
@@ -138,7 +191,7 @@ export default function InscriptionAssistant({
                       {node.notes?.map((note) => (
                         <p
                           key={note}
-                          className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"
+                          className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"
                         >
                           {note}
                         </p>

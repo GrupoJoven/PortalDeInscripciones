@@ -25,6 +25,39 @@ import type {
 const PORTAL_GUIDE_URL = 'https://sanpas.es/wp-content/uploads/2026/10/GUIA-INSCRIPCIONES.pdf';
 
 /**
+ * Último código verificado en esta pestaña. Se guarda en sessionStorage para
+ * que al recargar o al volver de otra página no haya que escribirlo otra vez;
+ * se olvida al cerrar la pestaña.
+ */
+const REMEMBERED_CODE_KEY = 'portal-inscripciones:codigo-verificado';
+
+const readRememberedCode = () => {
+  try {
+    return sessionStorage.getItem(REMEMBERED_CODE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+};
+
+const rememberCode = (code: string) => {
+  try {
+    if (code) sessionStorage.setItem(REMEMBERED_CODE_KEY, code);
+    else sessionStorage.removeItem(REMEMBERED_CODE_KEY);
+  } catch {
+    // Sin almacenamiento (modo privado estricto): simplemente no se recuerda.
+  }
+};
+
+/** El código sin espacios a los lados y en mayúsculas (al copiarlo y pegarlo suelen colarse). */
+const normalizeCode = (value: string) => value.trim().toUpperCase();
+
+/**
+ * Pasos de un formulario público de inscripción: la pregunta previa, la
+ * verificación del DNI si la pide y el correo de contacto.
+ */
+const publicFormStepTotal = (form: PublicHomeForm) => (form.dni_verification_enabled ? 3 : 2);
+
+/**
  * Las dos puertas de la portada: quien tiene el código SANP- de su hijo/a
  * (Preconfirmación y Confirmación) y quien no lo tiene (nuevos, Comunión y
  * Postcomunión), que va a los formularios públicos.
@@ -71,6 +104,9 @@ export default function HomePage() {
   const publicIdInputRef = useRef<HTMLInputElement>(null);
   const publicFormsSectionRef = useRef<HTMLDivElement>(null);
   const codePanelRef = useRef<HTMLDivElement>(null);
+  const myFormsRef = useRef<HTMLDivElement>(null);
+  // Tras pulsar «Verificar», se lleva la vista a «Tus formularios».
+  const scrollToMyFormsRef = useRef(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -359,10 +395,18 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    const paramPublicId = (searchParams.get('public_id') ?? '').trim().toUpperCase();
+    const paramPublicId = normalizeCode(searchParams.get('public_id') ?? '');
     const autoCheck = searchParams.get('auto_check') === '1';
 
-    if (!paramPublicId) return;
+    if (!paramPublicId) {
+      const remembered = readRememberedCode();
+      if (remembered) {
+        setPublicId(remembered);
+        setDoor('code');
+        checkAccessByPublicId(remembered);
+      }
+      return;
+    }
 
     setPublicId(paramPublicId);
     setDoor('code');
@@ -373,7 +417,7 @@ export default function HomePage() {
   }, [searchParams]);
 
   const checkAccessByPublicId = async (rawPublicId: string) => {
-    const cleanPublicId = rawPublicId.trim().toUpperCase();
+    const cleanPublicId = normalizeCode(rawPublicId);
 
     setVerifiedPublicId('');
 
@@ -429,6 +473,7 @@ export default function HomePage() {
       if (result.status === 'not_found') {
         setRestrictedForms([]);
         setAccessVerified(false);
+        rememberCode('');
         setError(`No encontramos el código ${cleanPublicId}. Revisa que esté bien escrito: tiene la forma SANP-XXXX-XXX.`);
         setCodeNotFound(true);
         setCheckingAccess(false);
@@ -441,6 +486,7 @@ export default function HomePage() {
 
       setRestrictedForms(normalizedRestricted);
       setVerifiedPublicId(cleanPublicId);
+      rememberCode(cleanPublicId);
       setAccessVerified(true);
       setCheckingAccess(false);
     } catch (err) {
@@ -454,6 +500,7 @@ export default function HomePage() {
 
   const handleCheckAccess = async (e: React.FormEvent) => {
     e.preventDefault();
+    scrollToMyFormsRef.current = true;
     await checkAccessByPublicId(publicId);
   };
 
@@ -468,7 +515,7 @@ export default function HomePage() {
   // Si se edita el código después de verificarlo, la lista que se ve sería la
   // de otro hijo/a: se oculta hasta que se vuelva a pulsar «Verificar».
   const codeChangedSinceCheck =
-    accessVerified && publicId.trim().toUpperCase() !== verifiedPublicId;
+    accessVerified && normalizeCode(publicId) !== verifiedPublicId;
   const showMyForms = accessVerified && !codeChangedSinceCheck;
   const myFormsCount = myForms.available.length + myForms.upcoming.length;
 
@@ -481,6 +528,13 @@ export default function HomePage() {
         : `Código ${verifiedPublicId} verificado: tiene ${myFormsCount} formularios.`
       : '';
 
+  useEffect(() => {
+    if (!showMyForms || !scrollToMyFormsRef.current) return;
+
+    scrollToMyFormsRef.current = false;
+    myFormsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [showMyForms, verifiedPublicId]);
+
   return (
     <div className="max-w-5xl mx-auto px-6 pt-8 pb-12 sm:pt-12">
       <header className="text-center">
@@ -489,7 +543,7 @@ export default function HomePage() {
           animate={{ opacity: 1 }}
           src="https://pqycvrpdyebshkfaxzmi.supabase.co/storage/v1/object/public/public_media/logo-limpio-normal-1-removebg-preview.png"
           alt="Logo Grupo Joven"
-          className="mx-auto h-16 sm:h-24 w-auto object-contain"
+          className="mx-auto h-12 sm:h-16 w-auto object-contain"
         />
 
         <motion.h1
@@ -497,7 +551,7 @@ export default function HomePage() {
           animate={{ opacity: 1, y: 0 }}
           className="mt-4 text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight text-balance"
         >
-          Portal de Inscripciones del Grupo Joven
+          Inscribe a tu hijo/a en las actividades del Grupo Joven
         </motion.h1>
 
         <motion.p
@@ -686,7 +740,7 @@ export default function HomePage() {
           </div>
 
           {showMyForms && (
-            <div className="mt-12">
+            <div ref={myFormsRef} className="mt-12 scroll-mt-24">
               <FormsSection
                 title="Tus formularios"
                 description={`Formularios del código ${verifiedPublicId}. Se abrirán con sus datos ya rellenados.`}
@@ -801,7 +855,7 @@ export default function HomePage() {
       </nav>
 
       {selectedPublicForm && (
-        <Modal onClose={closePublicFormAccessModal} labelledBy="public-form-email-title">
+        <Modal onClose={closePublicFormAccessModal} labelledBy="public-form-email-title" closeOnBackdrop>
             <button
               type="button"
               onClick={closePublicFormAccessModal}
@@ -813,13 +867,18 @@ export default function HomePage() {
 
             <div className="mb-6 pr-8">
               <h2 id="public-form-email-title" className="text-2xl font-bold text-slate-900 mb-2">
-                Verificación de acceso
+                Tu correo de contacto
               </h2>
-              <p className="text-slate-600 text-sm">
-                Introduce tu correo electrónico de contacto para acceder al formulario:
-              </p>
-              <p className="text-sm font-semibold text-slate-800 mt-2">
+              <p className="text-sm font-semibold text-slate-800">
                 {selectedPublicForm.title}
+                <span className="font-medium text-slate-600">
+                  {' · '}Paso {publicFormStepTotal(selectedPublicForm)} de{' '}
+                  {publicFormStepTotal(selectedPublicForm)}
+                </span>
+              </p>
+              <p className="text-slate-600 text-sm mt-2">
+                Es el correo que usaremos para comunicarnos contigo, y aparecerá ya puesto en el
+                formulario.
               </p>
             </div>
 
@@ -871,7 +930,18 @@ export default function HomePage() {
 
               {publicFormEmailInfo && (
                 <div role="status" className="text-sky-800 bg-sky-50 p-3 rounded-xl border border-sky-200">
-                  <span className="text-sm font-medium">{publicFormEmailInfo}</span>
+                  <p className="text-sm font-medium">{publicFormEmailInfo}</p>
+                  <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
+                    <li>
+                      Abre el correo de no-reply@sanpas.es. Si no lo ves, mira en la carpeta de
+                      spam.
+                    </li>
+                    <li>Pulsa «Verificar correo»: el formulario se abrirá en otra pestaña.</li>
+                    <li>
+                      Si no te llega, espera unos minutos y pulsa «Continuar» otra vez: te lo
+                      enviaremos de nuevo.
+                    </li>
+                  </ol>
                 </div>
               )}
 
@@ -881,6 +951,13 @@ export default function HomePage() {
                 className="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {submittingPublicFormEmail ? 'Comprobando...' : 'Continuar'}
+              </button>
+              <button
+                type="button"
+                onClick={closePublicFormAccessModal}
+                className="w-full py-3 rounded-xl font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+              >
+                Cancelar
               </button>
             </form>
         </Modal>
@@ -900,6 +977,7 @@ export default function HomePage() {
       {dniGateForm && (
         <DniVerificationGate
           form={dniGateForm}
+          step={{ current: 2, total: publicFormStepTotal(dniGateForm) }}
           onCancel={() => setDniGateForm(null)}
           onVerified={handleDniVerified}
         />
@@ -908,6 +986,7 @@ export default function HomePage() {
       {audienceCheckForm && (
         <PublicFormAudienceCheck
           form={audienceCheckForm}
+          step={{ current: 1, total: publicFormStepTotal(audienceCheckForm) }}
           onCancel={() => setAudienceCheckForm(null)}
           onContinue={startPublicFormAccess}
           onEnterCode={() => {

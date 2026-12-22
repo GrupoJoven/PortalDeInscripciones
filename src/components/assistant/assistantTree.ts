@@ -18,6 +18,8 @@ export type AssistantAction =
 
 export type AssistantNodeId =
   | 'start'
+  | 'p_antes'
+  | 'p_despues'
   | 'inscribir'
   | 'tiene_grupo'
   | 'con_codigo'
@@ -63,7 +65,7 @@ const SEND_AND_CHECK_STEP =
 
 export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
   start: {
-    message: ['¡Hola! Te ayudo a hacer la inscripción paso a paso.', '¿Qué necesitas hacer?'],
+    message: ['¡Hola! Te ayudamos a hacer la inscripción paso a paso.', '¿Qué necesitas hacer?'],
     options: [
       { label: 'Inscribir a mi hijo/a en una actividad', next: 'inscribir' },
       { label: 'Pagar una actividad', next: 'pagar' },
@@ -347,14 +349,28 @@ export const ASSISTANT_TREE: Record<AssistantNodeId, AssistantNode> = {
   // ---------------------------------------------------------------------
 
   problemas: {
+    message: ['¿Dónde te has atascado?'],
+    options: [
+      { label: 'Todavía no he podido abrir el formulario', next: 'p_antes' },
+      { label: 'Ya estoy en el formulario o ya lo he enviado', next: 'p_despues' },
+    ],
+  },
+
+  p_antes: {
     message: ['¿Qué te pasa?'],
     options: [
       { label: 'No me llega el correo de verificación', next: 'p_correo' },
       { label: 'No sé el código de mi hijo/a', next: 'sin_codigo' },
       { label: 'No encuentro el formulario de la actividad', next: 'p_formulario' },
-      { label: 'Tengo dudas con el formulario de pago', next: 'dudas_pago' },
-      { label: 'Tengo dudas con el formulario de inscripción', next: 'dudas_formulario' },
       { label: 'Falla la verificación del DNI', next: 'p_dni' },
+    ],
+  },
+
+  p_despues: {
+    message: ['¿Qué te pasa?'],
+    options: [
+      { label: 'Tengo dudas con el formulario de inscripción', next: 'dudas_formulario' },
+      { label: 'Tengo dudas con el formulario de pago', next: 'dudas_pago' },
       { label: 'Ya lo he enviado: ¿está bien?', next: 'p_enviado' },
     ],
   },

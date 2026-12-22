@@ -21,6 +21,8 @@ import type {
 } from '../types';
 
 type DniVerificationGateProps = {
+  /** En qué paso del acceso al formulario estamos (se muestra junto al título). */
+  step?: { current: number; total: number };
   form: PublicHomeForm;
   onCancel: () => void;
   onVerified: (desktopToken: string, extracted: DniExtractedData | null) => void;
@@ -71,6 +73,7 @@ const MENSAJES_ESTADO: Record<DniSessionStatus, string> = {
 
 export default function DniVerificationGate({
   form,
+  step,
   onCancel,
   onVerified,
 }: DniVerificationGateProps) {
@@ -268,7 +271,14 @@ export default function DniVerificationGate({
                 <h2 id="dni-gate-title" className="text-2xl font-bold text-slate-900 leading-tight">
                   Este formulario requiere verificar el DNI
                 </h2>
-                <p className="text-sm font-semibold text-slate-500 mt-1">{form.title}</p>
+                <p className="text-sm font-semibold text-slate-600 mt-1">
+                  {form.title}
+                  {step && (
+                    <span className="font-medium">
+                      {' · '}Paso {step.current} de {step.total}
+                    </span>
+                  )}
+                </p>
               </div>
             </div>
 
@@ -342,6 +352,14 @@ export default function DniVerificationGate({
               <h2 id="dni-gate-title" className="text-2xl font-bold text-slate-900 leading-tight">
                 Escanea el código con el móvil
               </h2>
+              <p className="text-sm font-semibold text-slate-600 mt-1">
+                {form.title}
+                {step && (
+                  <span className="font-medium">
+                    {' · '}Paso {step.current} de {step.total}
+                  </span>
+                )}
+              </p>
               <p className="text-slate-600 text-sm mt-2">
                 Abre la cámara del teléfono y apunta al código. Desde ahí harás las dos
                 fotos del documento.

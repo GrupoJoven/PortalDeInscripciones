@@ -5,6 +5,8 @@ import type { PublicHomeForm } from '../types';
 import Modal from './ui/Modal';
 
 type PublicFormAudienceCheckProps = {
+  /** En qué paso del acceso al formulario estamos (se muestra junto al título). */
+  step?: { current: number; total: number };
   form: PublicHomeForm;
   onCancel: () => void;
   // Es un alumno nuevo: sigue al acceso normal del formulario público.
@@ -22,6 +24,7 @@ type PublicFormAudienceCheckProps = {
  */
 export default function PublicFormAudienceCheck({
   form,
+  step,
   onCancel,
   onContinue,
   onEnterCode,
@@ -43,7 +46,7 @@ export default function PublicFormAudienceCheck({
   }, [isMember]);
 
   return (
-    <Modal onClose={onCancel} labelledBy="audience-check-title">
+    <Modal onClose={onCancel} labelledBy="audience-check-title" closeOnBackdrop>
         <button
           type="button"
           onClick={onCancel}
@@ -60,7 +63,14 @@ export default function PublicFormAudienceCheck({
                 <Users className="w-5 h-5" />
               </div>
               <h2 id="audience-check-title" ref={headingRef} tabIndex={-1} className="outline-none text-2xl font-bold text-slate-900 mb-2">Antes de empezar</h2>
-              <p className="text-sm font-semibold text-slate-800 mb-3">{form.title}</p>
+              <p className="text-sm font-semibold text-slate-800 mb-3">
+                {form.title}
+                {step && (
+                  <span className="font-medium text-slate-600">
+                    {' · '}Paso {step.current} de {step.total}
+                  </span>
+                )}
+              </p>
               <p className="text-slate-700">
                 ¿Tu hijo/a ya está en un grupo de Preconfirmación o Confirmación del Grupo Joven
                 este curso?

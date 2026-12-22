@@ -198,7 +198,7 @@ El sistema se apoya entero en los valores por defecto de Tailwind CSS v4 (paleta
 La paleta es fría y neutra, con pizarra para el texto y la estructura. Encima hay un índigo saturado para la acción y familias tintadas que comunican el tipo de aviso.
 
 ### Primary
-- **Índigo confianza** (#4f46e5): botones principales, el botón grande de la guía, el botón flotante «¿Te ayudo?», enlaces de texto, la pestaña activa del panel y la cabecera del acceso de coordinadores. En hover pasa a **Índigo confianza profundo** (#4338ca).
+- **Índigo confianza** (#4f46e5): botones principales, el botón grande de la guía, el botón flotante «¿Te ayudamos?», enlaces de texto, la pestaña activa del panel y la cabecera del acceso de coordinadores. En hover pasa a **Índigo confianza profundo** (#4338ca).
 - **Índigo confianza suave** (#eef2ff): fondo de las insignias con icono de cada sección y de los bloques destacados.
 - **Índigo confianza foco** (#6366f1) y **Anillo índigo** (#e0e7ff): borde y anillo de 4px de los campos al recibir el foco.
 
@@ -276,7 +276,7 @@ Son grandes, en negrita y dicen lo que hacen, con mayúscula solo al principio (
 - **Principal:** Índigo confianza con texto blanco, esquinas de 12px y 12px de padding vertical. Dentro de una tarjeta ocupa todo el ancho y lleva una flecha de 16px a la derecha. En hover pasa a Índigo confianza profundo. En un formulario ya respondido se convierte en «Volver a rellenarlo», blanco con borde índigo de 2px.
 - **Secundario:** Pizarra relleno con texto Pizarra fuerte y la misma forma. En hover usa Pizarra borde. Se usa para «Ver la circular» y «Ver la autorización».
 - **Héroe:** el botón de la guía en la portada. Esquinas de 16px, 16px × 32px de padding, texto de 18px en negrita extra y en mayúsculas, con tracking ancho, icono de 24px y halo de acción.
-- **Asistente flotante:** píldora índigo fija abajo a la derecha, con icono y el texto «¿Te ayudo?».
+- **Asistente flotante:** píldora índigo fija abajo a la derecha, con icono y el texto «¿Te ayudamos?» (o «Ver los pasos» si ya hay una conversación empezada).
 - **Enlace de texto:** Índigo confianza (o Esmeralda pagos si lleva a pagos) en negrita, subrayado solo en hover con un offset de 4px.
 - **Deshabilitado:** opacidad del 50–60% y `cursor: not-allowed`. Mientras carga, el texto cambia («Verificando...»).
 
@@ -295,7 +295,7 @@ Son grandes, en negrita y dicen lo que hacen, con mayúscula solo al principio (
 **Aviso tintado:** fila con icono de 16px y texto de 12–14px en semibold, sobre fondo, borde y texto de la misma familia (Esmeralda, Ámbar, Cielo o Rojo). Esquinas de 12px y 10px × 12px de padding. Los errores de página aparecen con una pequeña animación de entrada (opacidad y 10px de desplazamiento).
 
 ### Navigation
-**Barra superior:** blanca, fija arriba (`sticky`) con un borde inferior en Pizarra borde. Tiene el logotipo de San Pascual Baylón (56px de alto, 44px en el móvil) y «Portal de Inscripciones» en negrita a la izquierda (solo «Inscripciones» por debajo de 640px, para que quepa en una línea). A la derecha van los enlaces con icono, cuyo texto se oculta por debajo de 640px y que siempre miden al menos 44px; en hover se vuelven índigo o esmeralda. El acceso «Admin» es un botón secundario pequeño con candado.
+**Barra superior:** blanca, fija arriba (`sticky`) con un borde inferior en Pizarra borde. Tiene el logotipo de San Pascual Baylón (56px de alto, 44px en el móvil) y «Portal de Inscripciones» en negrita a la izquierda (solo «Inscripciones» por debajo de 640px, para que quepa en una línea). A la derecha van los enlaces con icono, cuyo texto se oculta por debajo de 640px y que siempre miden al menos 44px; en hover se vuelven índigo o esmeralda. Las familias no ven ningún acceso de administración arriba: los coordinadores entran desde el enlace «Acceso coordinadores» del pie, y una vez dentro la barra muestra «Panel Admin» y «Salir».
 
 **Pestañas del panel:** un carril Pizarra relleno con 4px de padding y esquinas de 12px. La pestaña activa es blanca, con texto índigo y sombra de reposo, y las inactivas van en Pizarra suave.
 

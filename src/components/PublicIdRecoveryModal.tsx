@@ -63,7 +63,7 @@ export default function PublicIdRecoveryModal({ onClose }: PublicIdRecoveryModal
   };
 
   return (
-    <Modal onClose={onClose} labelledBy="public-id-recovery-title">
+    <Modal onClose={onClose} labelledBy="public-id-recovery-title" closeOnBackdrop>
         <button
           type="button"
           onClick={onClose}
@@ -142,6 +142,13 @@ export default function PublicIdRecoveryModal({ onClose }: PublicIdRecoveryModal
               className="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {submitting ? 'Enviando...' : 'Enviarme mis códigos'}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full py-3 rounded-xl font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+            >
+              Cancelar
             </button>
           </form>
         )}

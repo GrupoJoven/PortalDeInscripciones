@@ -14,6 +14,8 @@ type ModalProps = {
   panelClassName?: string;
   /** Clases extra de la capa oscura (por ejemplo, overflow-y-auto). */
   overlayClassName?: string;
+  /** Cerrar también al pulsar fuera del panel. Solo donde no se pierde nada. */
+  closeOnBackdrop?: boolean;
 };
 
 /**
@@ -27,6 +29,7 @@ export default function Modal({
   children,
   panelClassName = 'w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 relative',
   overlayClassName = '',
+  closeOnBackdrop = false,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -108,6 +111,9 @@ export default function Modal({
 
   return (
     <div
+      onMouseDown={(event) => {
+        if (closeOnBackdrop && event.target === event.currentTarget) onCloseRef.current();
+      }}
       className={`fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[4px] flex items-center justify-center p-4 ${overlayClassName}`}
     >
       <motion.div

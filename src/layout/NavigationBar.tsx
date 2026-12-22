@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
-import { Calculator, CirclePlay, LogOut, Lock } from 'lucide-react';
+import { Calculator, CirclePlay, LogOut } from 'lucide-react';
 
 interface Props {
   user: User | null;
@@ -45,7 +45,7 @@ export default function NavigationBar({ user, onLogout }: Props) {
           <span className="hidden sm:inline">Calculadora de pagos</span>
         </Link>
 
-        {user ? (
+        {user && (
           <>
             <Link
               to="/admin"
@@ -62,14 +62,6 @@ export default function NavigationBar({ user, onLogout }: Props) {
               Salir
             </button>
           </>
-        ) : (
-          <Link
-            to="/admin"
-            className="bg-slate-100 text-slate-700 px-3 sm:px-4 min-h-11 rounded-lg hover:bg-slate-200 transition-colors font-medium flex items-center gap-2"
-          >
-            <Lock className="w-4 h-4" />
-            Admin
-          </Link>
         )}
       </div>
     </nav>
