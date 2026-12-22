@@ -16,6 +16,13 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
   const isOpen = isFormCurrentlyOpen(form);
   const alreadyAnswered = isOpen && form.already_answered === true;
   const description = form.description?.trim() ?? '';
+  const isPayment = form.form_type === 'payment';
+  // Quedan tres días o menos para que cierre: la fecha se pinta en ámbar.
+  const closesSoon =
+    isOpen &&
+    !alreadyAnswered &&
+    !!form.close_date &&
+    new Date(form.close_date).getTime() - Date.now() <= 3 * 24 * 60 * 60 * 1000;
 
   // La descripción se recorta a cuatro líneas; si no cabe, «Leer más» la
   // despliega (antes era un recuadro con su propio scroll dentro de la tarjeta).
@@ -59,7 +66,9 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
       className="flex flex-col gap-3"
     >
       <div
-        className="flex-1 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm"
+        className={`flex-1 bg-white border rounded-2xl p-6 shadow-sm ${
+          isPayment ? 'border-emerald-200' : 'border-slate-200'
+        }`}
       >
         <div className="flex justify-between items-start mb-4 gap-3">
           <h3 className="min-w-0 flex-1 break-words text-xl font-bold text-slate-800">
@@ -69,7 +78,7 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
           <div
             className={`text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider whitespace-nowrap ${
               alreadyAnswered
-                ? 'bg-emerald-50 text-emerald-800'
+                ? 'bg-sky-50 text-sky-800'
                 : isOpen
                   ? 'bg-green-50 text-green-800'
                   : 'bg-slate-100 text-slate-700'
@@ -131,7 +140,11 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
 
         <div className="space-y-3 mb-6">
           {form.open_date && (
-            <div className="flex items-center gap-2 text-sm text-slate-500">
+            <div
+              className={`flex items-center gap-2 text-sm ${
+                isOpen ? 'text-slate-500' : 'font-semibold text-sky-800'
+              }`}
+            >
               <Calendar className="w-4 h-4" />
               <span>
                 Abre: {format(parseISO(form.open_date), 'PPP p', { locale: es })}
@@ -140,10 +153,14 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
           )}
 
           {form.close_date && (
-            <div className="flex items-center gap-2 text-sm text-slate-500">
+            <div
+              className={`flex items-center gap-2 text-sm ${
+                closesSoon ? 'font-semibold text-amber-800' : 'text-slate-500'
+              }`}
+            >
               <Calendar className="w-4 h-4" />
               <span>
-                Cierra: {format(parseISO(form.close_date), 'PPP p', { locale: es })}
+                {closesSoon ? 'Cierra pronto:' : 'Cierra:'} {format(parseISO(form.close_date), 'PPP p', { locale: es })}
               </span>
             </div>
           )}
@@ -203,7 +220,7 @@ export default function FormCard({ form, onAccessClick }: FormCardProps) {
 
       {alreadyAnswered && (
         <p className="flex items-start gap-2 px-1 text-sm text-slate-600">
-          <CircleCheck className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+          <CircleCheck className="w-4 h-4 text-sky-700 flex-shrink-0 mt-0.5" />
           <span>
             Parece que ya has respondido este formulario. Si quieres cambiar algo, o crees que no
             llegaste a enviarlo, vuelve a rellenarlo: siempre nos quedamos con la respuesta más

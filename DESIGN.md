@@ -203,13 +203,13 @@ La paleta es fría y neutra, con pizarra para el texto y la estructura. Encima h
 - **Índigo confianza foco** (#6366f1) y **Anillo índigo** (#e0e7ff): borde y anillo de 4px de los campos al recibir el foco.
 
 ### Secondary
-- **Esmeralda pagos** (#047857): todo lo relacionado con dinero, como el enlace a la calculadora, el aviso «Formulario de pago» de las tarjetas y los importes. Su fondo es #ecfdf5 y su borde #a7f3d0.
+- **Esmeralda pagos** (#047857): todo lo relacionado con dinero, como el enlace a la calculadora, el aviso «Formulario de pago» de las tarjetas, el borde de las tarjetas de pago (#a7f3d0) y los importes. Su fondo es #ecfdf5 y su borde #a7f3d0.
 
 ### Tertiary (avisos)
-- **Ámbar aviso** (#92400e, fondo #fffbeb, borde #fde68a): requisitos previos, como «Requiere verificar el DNI con el móvil».
-- **Cielo info** (#075985, fondo #f0f9ff, borde #bae6fd): información de contexto, como el segundo plazo de un pago.
+- **Ámbar aviso** (#92400e, fondo #fffbeb, borde #fde68a): requisitos previos, como «Requiere verificar el DNI con el móvil», y la fecha «Cierra pronto» cuando a un formulario abierto le quedan tres días o menos.
+- **Cielo info** (#075985, fondo #f0f9ff, borde #bae6fd): información de contexto, como el segundo plazo de un pago, la insignia «Ya respondido» y la fecha «Abre» de los formularios que todavía no han abierto.
 - **Rojo error** (#b91c1c, fondo #fef2f2, borde #fecaca): errores y acciones destructivas.
-- **Verde activo** (#15803d, fondo #f0fdf4): la insignia «Abierto» de las tarjetas de formulario. «Ya respondido» va en Esmeralda y «Próximamente» en Pizarra relleno.
+- **Verde activo** (#15803d, fondo #f0fdf4): la insignia «Abierto» de las tarjetas de formulario. «Ya respondido» va en Cielo info (no en Esmeralda, que es solo para dinero) y «Próximamente» en Pizarra relleno.
 
 ### Neutral
 - **Pizarra tinta** (#0f172a): titulares principales y texto de los campos.
@@ -291,7 +291,7 @@ Son grandes, en negrita y dicen lo que hacen, con mayúscula solo al principio (
 **Tarjeta de formulario:** blanca, con borde Pizarra borde, esquinas de 16px, 24px de padding y sombra de reposo. Lleva el título (Title), la insignia de estado, la descripción recortada a cuatro líneas con «Leer más», los avisos tintados según el tipo (pago, segundo plazo, DNI) en 14px, las fechas con icono de calendario en Pizarra suave y los botones. Si el formulario ya está respondido, la tarjeta mantiene su contraste completo y lleva una nota de texto debajo que lo explica.
 
 ### Chips
-**Insignia de estado:** píldora de 4px × 10px en Label, en mayúsculas y con tracking ancho. «Abierto» va en Verde activo, «Ya respondido» en Esmeralda y «Próximamente» en Pizarra, cada uno sobre su fondo suave.
+**Insignia de estado:** píldora de 4px × 10px en Label, en mayúsculas y con tracking ancho. «Abierto» va en Verde activo, «Ya respondido» en Cielo info y «Próximamente» en Pizarra, cada uno sobre su fondo suave.
 
 ### Notices
 **Aviso tintado:** fila con icono de 16px y texto de 12–14px en semibold, sobre fondo, borde y texto de la misma familia (Esmeralda, Ámbar, Cielo o Rojo). Esquinas de 12px y 10px × 12px de padding. Los errores de página aparecen con una pequeña animación de entrada (opacidad y 10px de desplazamiento).
